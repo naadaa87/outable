@@ -1,0 +1,7 @@
+/home / 301
+/table/* /t/:splat 301
+/post/* /p/:splat 301
+/guides /guide 301
+/board /community 301
+/rank /ranking 301
+/signup /join 301

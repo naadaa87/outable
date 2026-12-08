@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>아웃테이블 관리자</title>
+<link rel="icon" href="/assets/img/icon-32.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/app.css?v={{V}}">
+<link rel="stylesheet" href="/assets/css/admin.css?v={{V}}">
+</head>
+<body class="adm">
+<div id="gate" class="adm-gate"><div class="card"><img src="/assets/img/emblem.png" width="72" height="72" alt=""><h1>아웃테이블 관리자</h1><form id="gate-form" class="form"><label>관리자 키<input type="password" name="key" autocomplete="current-password" required></label><button class="btn lg">들어가기</button><p class="err" id="gate-err" hidden></p></form><p class="mute small">Cloudflare 환경 변수 ADMIN_KEY 에 넣은 값입니다.</p></div></div>
+<div id="app" hidden>
+  <aside class="adm-side"><p class="wordmark">OUTABLE</p><p class="mute small">관리자</p>
+    <nav id="adm-nav">
+      <button data-tab="kpi" class="on">📊 KPI 대시보드</button><button data-tab="clubs">🪑 모임 <i id="n-pending"></i></button><button data-tab="members">👤 회원</button><button data-tab="posts">📝 게시글</button><button data-tab="comments">💬 댓글</button>
+      <button data-tab="applications">📮 신청·문의 <i id="n-appl"></i></button><button data-tab="reports">🚨 신고 <i id="n-report"></i></button><button data-tab="points">⭐ 점수 기록</button><button data-tab="notice">📣 공지 쓰기</button><button data-tab="seo">🔎 검색 노출</button>
+    </nav>
+    <p class="adm-foot"><a href="/" target="_blank">사이트 보기 ↗</a><br><a href="#" id="adm-out">나가기</a></p>
+  </aside>
+  <main class="adm-main"><div id="view"></div></main>
+</div>
+<div id="toast" role="status"></div>
+<script src="/assets/js/config.js?v={{V}}"></script>
+<script src="/assets/js/admin.js?v={{V}}"></script>
+</body>
+</html>

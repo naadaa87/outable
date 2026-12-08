@@ -1,0 +1,9 @@
+# Cloudflare Pages 설정 — 대시보드 대신 이 파일이 D1 연결을 정합니다.
+name = "outable"
+pages_build_output_dir = "."
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "outable-db"
+database_id = "00000000-0000-0000-0000-000000000000"
