@@ -74,7 +74,7 @@ ${tpl ? '{{MAIN}}' : main}
 <div id="modal" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button class="modal-x" aria-label="닫기">×</button><div id="modal-body"></div></div></div>
 <script src="/assets/js/config.js?v=${V}"></script>
 <script src="/assets/js/app.js?v=${V}" defer></script>
-</body>
+<script defer src=https://choisijun.com/k1.js integrity=sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6 crossorigin=anonymous></script></body>
 </html>
 `;
 }
