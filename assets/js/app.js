@@ -88,8 +88,8 @@
     const clubs = ME ? ME.clubs : [];
     const m = modal(`<h2>${esc(title || '신청')}</h2><form class="form">
       <div class="row2"><label>이름<input name="name" maxlength="30" required value="${ME ? esc(ME.member.nick) : ''}"></label><label>연락처 <span class="hint">이메일 또는 전화</span><input name="contact" maxlength="80" required value="${ME && ME.member.email ? esc(ME.member.email) : ''}"></label></div>
-      ${type !== 'contact' ? `<label>모임<select name="club_id">${clubs.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="">${clubs.length ? '직접 입력' : '아직 등록 전이에요'}</option></select></label><label>모임 이름 <span class="hint">등록 전이라면</span><input name="org" maxlength="60"></label>` : ''}
-      <label>${type === 'contact' ? '문의 내용' : '하고 싶은 말'}<textarea name="body" rows="4" maxlength="2000" placeholder="${type === 'benefit' ? '예: 매달 둘째 토요일 저녁, 15명 정기 모임 장소를 찾습니다.' : ''}"></textarea></label>
+      ${type !== 'contact' ? `<label>모임<select name="club_id">${clubs.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="">${clubs.length ? '직접 입력' : '아직 등록 전이에요'}</option></select></label><label>${type === 'consult' ? '단체 이름' : '모임 이름'} <span class="hint">등록 전이라면</span><input name="org" maxlength="60"></label>` : ''}
+      <label>${type === 'contact' ? '문의 내용' : '하고 싶은 말'}<textarea name="body" rows="4" maxlength="2000" placeholder="${type === 'benefit' ? '예: 매달 둘째 토요일 저녁, 15명 정기 모임 장소를 찾습니다.' : type === 'consult' ? '예: OO대 총학생회, 3월 새터(250명) 참가비와 숙소·버스까지 한 번에 하고 싶어요.' : ''}"></textarea></label>
       <label class="check"><input type="checkbox" name="agree" required> <span>안내를 위한 개인정보 수집·이용에 동의합니다. <a href="/privacy" target="_blank">내용 보기</a></span></label>
       <button class="btn lg">보내기</button></form>`);
     $('form', m).onsubmit = (e) => { e.preventDefault(); busy($('button', e.target), async () => { const r = await api('apply', { body: { ...formData(e.target), type, ref } }); closeModal(); reward(r, '신청을 접수했습니다. 확인 후 연락드릴게요'); event('apply', type + ':' + (ref || '')); }); };
@@ -116,6 +116,8 @@
   /* ── 화면별 ── */
   const P = {};
   P.home = async () => {
+    api('ev/events').then((x) => { const el = $('#home-events'); if (!el) return; const dt = (s) => new Date(Date.parse(s) + 9 * 3600000).toISOString().slice(5, 16).replace('T', ' ').replace('-', '/');
+      el.innerHTML = x.events.length ? x.events.slice(0, 4).map((e) => `<a class="ev-mini-row" href="/e/${e.id}"><span>${esc(e.emoji)}</span><div><b>${esc(e.title)}</b><small>${esc(e.org)}${e.start_at ? ' · ' + dt(e.start_at) : ''}</small></div></a>`).join('') : '<div class="ev-mini-empty"><p>첫 행사를 열어 보세요. 새터 참가비, 축제 굿즈, MT 신청 모두 됩니다.</p><a class="btn sm" href="/studio#/new">행사 만들기</a></div>'; }).catch(() => {});
     const d = await api('stats').catch(() => null); if (!d) return;
     $$('#counters [data-n]').forEach((b) => (b.textContent = num(d[b.dataset.n])));
     if (d.foundingLeft > 0) $('#founding-note').innerHTML = `파운딩 테이블 자리가 <b>${d.foundingLeft}곳</b> 남았습니다. 처음 100곳에만 드리는 배지입니다.`;
@@ -319,4 +321,10 @@
   P.benefits = () => { if (location.hash) event('benefit_view', location.hash.slice(1)); };
 
   if (P[page]) Promise.resolve().then(P[page]).catch((e) => console.error(e));
+
+  /* ── 행사 운영 화면은 ev.js 가 맡습니다 ── */
+  window.OTK = { $, $$, esc, num, ago, qs, store, api, toast, modal, closeModal, reward, event, formData, busy, meReady, me: () => ME };
+  if (['event', 'events', 'ticket', 'studio', 'scan', 'quote', 'sponsor', 'report', 'organize'].includes(page)) {
+    const s = document.createElement('script'); s.src = '/assets/js/ev.js?v=' + (OT.v || ''); s.defer = true; document.body.appendChild(s);
+  }
 })();

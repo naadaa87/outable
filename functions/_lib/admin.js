@@ -1,4 +1,5 @@
 /* 관리자 API — 요청 헤더 X-Admin-Key 가 환경 변수 ADMIN_KEY 와 같아야 합니다 */
+import { evAdmin } from './ev.js';
 import { RULES, json, bad, now, uid, clean, kst, dayAgo, isAdmin, award, giveBadge, levelOf, tierOf, CATS, BOARDS } from './core.js';
 
 const body = async (request) => { try { return await request.json(); } catch { return {}; } };
@@ -12,6 +13,7 @@ export async function adminRoute({ request, env, seg, method }) {
   const D = env.DB;
 
   if (r === 'ping') return json({ ok: true });
+  if (seg[1] === 'ev') return evAdmin({ request, env, seg: seg.slice(2), method });
 
   if (r === 'kpi') {
     const days = Math.min(180, Math.max(1, parseInt(u.get('days'), 10) || 30));

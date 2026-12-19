@@ -1,7 +1,7 @@
 /* 공통 <head>·헤더·푸터 */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const NAV = [['/tables', '모임 찾기'], ['/community', '커뮤니티'], ['/collab', '콜라보'], ['/ranking', '랭킹'], ['/benefits', '혜택'], ['/season', '시즌'], ['/play', '놀이터'], ['/guide', '가이드']];
+const NAV = [['/organize', '행사 운영'], ['/tables', '모임 찾기'], ['/community', '커뮤니티'], ['/collab', '콜라보'], ['/ranking', '랭킹'], ['/benefits', '혜택'], ['/season', '시즌'], ['/play', '놀이터'], ['/guide', '가이드']];
 
 export function shell(S, { title, desc, path, page, main, jsonld = [], robots, ogType = 'website', V, tpl = false }) {
   const url = tpl ? '{{URL}}' : S.site + path;
@@ -65,6 +65,7 @@ ${tpl ? '{{MAIN}}' : main}
       <div><h3>아웃테이블</h3><a href="/about">이야기</a><a href="/levels">등급·점수·배지</a><a href="/season">시즌 행사</a><a href="/faq">자주 묻는 것</a></div>
       <div><h3>모임</h3><a href="/tables">모임 찾기</a><a href="/register">모임 등록</a><a href="/collab">콜라보</a><a href="/ranking">랭킹</a></div>
       <div><h3>읽을거리</h3><a href="/guide">모임 운영 가이드</a><a href="/words">모임 사전</a><a href="/play">놀이터</a><a href="/community">커뮤니티</a></div>
+      <div><h3>행사 운영</h3><a href="/organize">행사 운영 안내</a><a href="/events">행사 찾기</a><a href="/studio">행사 스튜디오</a><a href="/quote">견적 요청</a><a href="/sponsor">협찬 매칭</a><a href="/ticket">내 티켓</a></div>
       <div><h3>함께하기</h3><a href="/benefits">혜택관</a><a href="/partner">제휴·협업 신청</a><a href="mailto:${S.email}">${S.email}</a></div>
     </nav>
   </div>

@@ -5,6 +5,9 @@ Disallow: /api/
 Disallow: /me
 Disallow: /write
 Disallow: /tpl
+Disallow: /studio
+Disallow: /ticket
+Disallow: /scan
 
 User-agent: GPTBot
 Allow: /

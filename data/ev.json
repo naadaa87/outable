@@ -1,0 +1,75 @@
+{
+  "kinds": {
+    "festival": ["대학 축제", "🎪"],
+    "ot": ["새터·OT", "🎒"],
+    "mt": ["MT·수련회", "🏕️"],
+    "show": ["공연·전시", "🎤"],
+    "goods": ["굿즈·과잠 공동구매", "👕"],
+    "party": ["파티·뒤풀이", "🥂"],
+    "sports": ["체육대회·대항전", "🏆"],
+    "meetup": ["정기모임·세미나", "🪑"],
+    "etc": ["그 밖의 행사", "🎫"]
+  },
+  "templates": {
+    "festival": { "summary": "재학생 입장 확인과 공식 굿즈 판매를 한 페이지에서.", "ask_sid": true, "items": [
+      { "type": "ticket", "name": "재학생 입장권", "price": 0, "roster_only": true, "per_max": 1, "descr": "학생회비 납부자 명단과 학번·이름이 같아야 받을 수 있습니다." },
+      { "type": "ticket", "name": "일반 입장권", "price": 5000, "per_max": 2, "stock": 300 },
+      { "type": "goods", "name": "축제 공식 티셔츠", "price": 15000, "options": "S,M,L,XL,XXL", "per_max": 3 }
+    ] },
+    "ot": { "summary": "숙소·버스까지 묶은 새내기 OT. 참가비는 신청과 함께 받습니다.", "ask_sid": true, "items": [
+      { "type": "ticket", "name": "새내기 참가비", "price": 60000, "roster_price": 45000, "per_max": 1, "descr": "학생회비 납부자는 할인가가 적용됩니다." },
+      { "type": "ticket", "name": "재학생 스태프 참가비", "price": 40000, "per_max": 1 }
+    ] },
+    "mt": { "summary": "1박 2일 MT 참가 신청과 참가비 확인.", "items": [
+      { "type": "ticket", "name": "1박 2일 참가비", "price": 50000, "per_max": 1, "stock": 40 },
+      { "type": "ticket", "name": "당일 참가비", "price": 20000, "per_max": 1 }
+    ] },
+    "show": { "summary": "동아리 정기 공연 예매. 좌석이 정해져 있으면 수량을 맞춰 주세요.", "items": [
+      { "type": "ticket", "name": "일반석", "price": 5000, "per_max": 4, "stock": 150 },
+      { "type": "ticket", "name": "학생석", "price": 3000, "per_max": 2, "stock": 100 }
+    ] },
+    "goods": { "summary": "사이즈를 고르고 미리 주문하면, 마감 뒤 사이즈별 수량으로 바로 발주합니다.", "items": [
+      { "type": "goods", "name": "과잠", "price": 65000, "options": "S,M,L,XL,XXL,3XL", "per_max": 2, "descr": "이니셜 자수는 주문 뒤 따로 받습니다." },
+      { "type": "goods", "name": "후드티", "price": 38000, "options": "S,M,L,XL,XXL", "per_max": 3 }
+    ] },
+    "party": { "summary": "종강 파티·연말 파티 입장권과 음료 쿠폰.", "items": [
+      { "type": "ticket", "name": "입장권", "price": 15000, "per_max": 2, "stock": 60 },
+      { "type": "goods", "name": "음료 쿠폰 2장", "price": 6000, "per_max": 3 }
+    ] },
+    "sports": { "summary": "과 대항 체육대회 팀 참가 신청.", "items": [
+      { "type": "ticket", "name": "선수 참가비", "price": 10000, "per_max": 1 },
+      { "type": "goods", "name": "팀 조끼", "price": 8000, "options": "빨강,파랑,노랑,초록", "per_max": 1 }
+    ] },
+    "meetup": { "summary": "정기모임·세미나 참가 신청.", "items": [
+      { "type": "ticket", "name": "참가권", "price": 10000, "per_max": 1, "stock": 30 }
+    ] },
+    "etc": { "summary": "", "items": [
+      { "type": "ticket", "name": "참가권", "price": 0, "per_max": 2 }
+    ] }
+  },
+  "needs": {
+    "space": "모임 공간·파티룸",
+    "stay": "숙소",
+    "bus": "버스·교통",
+    "food": "식음료·케이터링",
+    "goods": "단체복·굿즈 제작",
+    "insurance": "행사·여행자 보험",
+    "sound": "무대·음향·조명",
+    "photo": "포토부스",
+    "print": "인쇄물·현수막",
+    "staff": "진행 인력",
+    "etc": "그 밖"
+  },
+  "slots": { "booth": "현장 부스", "goods_logo": "굿즈·단체복 로고", "sns": "SNS 게시물", "mission": "현장 미션·샘플링", "survey": "참가자 설문", "stage": "무대 언급·영상", "space": "장소 협찬 표기" },
+  "wants": { "goods": "현물(음료·간식·생활용품)", "cash": "현금 후원", "discount": "할인·쿠폰", "space": "장소·대관", "prize": "경품" },
+  "calendar": [
+    ["1~2월", "새터·OT", "참가비와 숙소·버스 견적, 학생회비 납부자 할인"],
+    ["3월", "동아리 모집·첫 MT", "신입 OT, MT 참가비, 동아리 박람회"],
+    ["4~5월", "봄 축제·과잠", "재학생 입장 확인, 축제 굿즈, 과잠 사이즈 주문"],
+    ["6월", "종강 파티", "입장권과 음료 쿠폰, 장소 대관"],
+    ["7~8월", "여름 MT·연합 행사", "숙소·버스 견적, 여름 기수 모집"],
+    ["9~10월", "가을 축제·정기 공연", "공연 예매, 축제 협찬"],
+    ["11월", "집행부 교체", "올해 행사를 복사해 다음 집행부에 넘기기"],
+    ["12월", "연말 행사·결산", "결산 공개 페이지로 한 해 정리"]
+  ]
+}

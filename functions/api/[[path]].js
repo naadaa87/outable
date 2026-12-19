@@ -5,6 +5,7 @@ import {
   publicMember, looksSpam, isAdmin, CATS, BOARDS,
 } from '../_lib/core.js';
 import { adminRoute } from '../_lib/admin.js';
+import { evRoute } from '../_lib/ev.js';
 
 const AVATARS = ['🙂', '😎', '🤓', '🦊', '🐻', '🐰', '🐯', '🐧', '🦉', '🐳', '🌵', '🍀', '🚀', '🌙', '⭐', '🔥', '🎧', '📚', '🏃', '🎲', '🎸', '☕', '🍜', '🎨'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -21,6 +22,7 @@ export async function onRequest({ request, env, params }) {
     if (seg[0] === 'auth') return await auth({ request, env, seg, method });
 
     const me = await currentMember(request, env);
+    if (seg[0] === 'ev') return await evRoute({ request, env, seg: seg.slice(1), method, me });
 
     /* ── 방문 기록 ── */
     if (route === 't' && method === 'POST') return await track(request, env, me);
@@ -354,7 +356,7 @@ export async function onRequest({ request, env, params }) {
     /* ── 신청(제휴·혜택·시즌·문의) ── */
     if (route === 'apply' && method === 'POST') {
       const b = await body(request);
-      const type = ['partner', 'benefit', 'season', 'contact'].includes(b.type) ? b.type : null;
+      const type = ['partner', 'benefit', 'season', 'contact', 'consult'].includes(b.type) ? b.type : null;
       if (!type) return bad('신청 종류를 확인해 주세요.');
       const name = clean(b.name, 30), contact = clean(b.contact, 80);
       if (!name || contact.length < 5) return bad('이름과 연락처(이메일 또는 전화)를 적어 주세요.');
@@ -366,7 +368,7 @@ export async function onRequest({ request, env, params }) {
       await env.DB.prepare('INSERT INTO applications (id,type,ref,member_id,club_id,name,org,contact,body,ip_hash,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .bind(id, type, clean(b.ref, 60), me?.id || null, clean(b.club_id, 20) || me?.club_id || null, name, clean(b.org, 60), contact, clean(b.body, 2000), h, now()).run();
       let pts = 0;
-      if (me && type !== 'contact' && type !== 'partner') pts = await award(env, me, 'apply', id);
+      if (me && !['contact', 'partner', 'consult'].includes(type)) pts = await award(env, me, 'apply', id);
       return json({ ok: true, id, points: pts });
     }
     if (route === 'report' && method === 'POST') {

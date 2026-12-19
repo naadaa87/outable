@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shell, esc, crumb, faqLd, faqHtml, hero } from './shell.mjs';
+import { buildEv } from './build-ev.mjs';
 import * as C from '../data/content.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,6 +13,7 @@ const S = read('data/site.json');
 const RULES = read('data/rules.json');
 const { brands } = read('data/brands.json');
 const { seasons } = read('data/seasons.json');
+const EV = read('data/ev.json');
 const V = Date.now().toString(36);
 const TODAY = new Date().toISOString().slice(0, 10);
 const out = [];
@@ -65,6 +67,15 @@ const char = (n, alt = '') => `<img class="char" src="/assets/img/char-${n}.png"
     <a class="card" href="/benefits"><span class="f-ico">🎁</span><h3>혜택 찾기</h3><p>모임 장소, 간식, 공간 연출처럼 모임에 필요한 것을 제휴 브랜드에서.</p></a>
     <a class="card" href="/ranking"><span class="f-ico">🚀</span><h3>점수 쌓기</h3><p>출석하고 글 쓰면 점수가 쌓이고, 내 등급과 우리 테이블 순위가 오릅니다.</p></a>
   </div>
+</div></section>
+
+<section class="sec ev-band"><div class="wrap two">
+  <div><p class="kicker">NEW · 행사 운영</p><h2 class="sec-title">축제, 새터, MT, 공연을<br>한 테이블에서 운영하세요</h2>
+    <p>학생회·동아리·연합동아리를 위한 행사 운영 도구를 열었습니다. 판매 페이지를 만들고, 입금을 대조하고, 입장을 확인하고, 결산까지 공개합니다.</p>
+    <ul class="ev-points"><li>납부자 명단 전용 티켓과 할인가</li><li>20초마다 바뀌는 QR 티켓, 스태프 링크로 입장 확인</li><li>과잠·굿즈 사이즈별 발주표</li><li>MT·새터 숙소·버스 비교 견적, 브랜드 협찬 매칭</li></ul>
+    <div class="btns"><a class="btn" href="/organize" data-cta="home_ev">행사 운영 알아보기</a><a class="btn line" href="/studio#/new" data-cta="home_ev_start">바로 만들기</a></div>
+    <p class="mute small">베타 기간 판매 수수료 0원</p></div>
+  <div class="ev-band-list"><div class="sec-head"><h2 class="sec-title sm">지금 신청 받는 행사</h2><a href="/events">전체 보기 →</a></div><div id="home-events" class="ev-mini"><p class="mute small">불러오는 중…</p></div></div>
 </div></section>
 
 <section class="sec tint"><div class="wrap">
@@ -150,7 +161,7 @@ ${hero('ABOUT', '책상 밖으로 나와<br>같은 테이블에 앉는 일', '�
     <li><b>잇습니다.</b> 모임과 모임을 콜라보 게시판과 시즌 행사로, 모임과 브랜드·공간을 혜택관과 제휴로 잇습니다.</li>
     <li><b>쌓습니다.</b> 활동이 점수와 배지로 남습니다. 꾸준한 모임이 눈에 띄도록.</li>
   </ul>
-  <p>아웃테이블은 이용료를 받지 않습니다. 운영진이 직접 하는 공간·모임 관련 일들과 모임을 서로 소개하고 함께할 길을 찾는 것이 이 테이블을 여는 까닭입니다.</p>
+  <p>가입과 모임 등록, 커뮤니티는 무료입니다. 2026년 12월부터는 학생회·동아리가 축제와 새터, MT를 여는 데 필요한 티켓·굿즈 판매, 입장 확인, 견적, 협찬, 결산을 돕는 <a href="/organize">행사 운영</a> 기능을 함께 엽니다. 베타 기간에는 판매 수수료를 받지 않고, 요금이 생기면 미리 알립니다.</p>
   <h2>지나온 길</h2>
   <ol class="timeline">${history.map(([d, t]) => `<li><time>${d}</time><span>${esc(t)}</span></li>`).join('')}</ol>
   <h2>만든 사람</h2>
@@ -475,38 +486,49 @@ ${g.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
 
 /* ───────── 약관·방침·404·템플릿 ───────── */
 {
-  const doc = (t, html) => `<section class="sec"><div class="wrap narrow prose doc"><h1 class="h-page">${t}</h1>${html}<p class="mute">시행일: 2026년 12월 8일</p></div></section>`;
+  const doc = (t, html) => `<section class="sec"><div class="wrap narrow prose doc"><h1 class="h-page">${t}</h1>${html}<p class="mute">시행일: 2026년 12월 19일 (이전 판: 2026년 12월 8일)</p></div></section>`;
   page('terms.html', { path: '/terms', page: 'doc', pri: 0.2, title: '이용약관 | 아웃테이블', desc: '아웃테이블 이용약관', main: doc('이용약관', `
-<h2>1. 서비스</h2><p>아웃테이블(이하 "서비스")은 모임을 이끄는 사람들이 모임을 소개하고, 서로 교류하고, 제휴 혜택을 확인하는 커뮤니티입니다. 서비스는 무료로 제공합니다.</p>
+<h2>1. 서비스</h2><p>아웃테이블(이하 "서비스")은 모임을 이끄는 사람들이 모임을 소개하고, 서로 교류하고, 제휴 혜택을 확인하는 커뮤니티이며, 단체가 행사를 운영하도록 돕는 도구(이하 "행사 운영")를 함께 제공합니다. 가입과 커뮤니티 기능은 무료입니다. 행사 운영의 요금은 제7조를 따릅니다.</p>
 <h2>2. 가입과 계정</h2><p>만 14세 이상이면 가입할 수 있습니다. 계정은 본인만 쓰고, 다른 사람에게 넘기거나 빌려주지 않습니다. 회원은 언제든 내 정보에서 탈퇴할 수 있습니다.</p>
 <h2>3. 모임 등록</h2><p>실제로 활동하는 모임만 등록합니다. 운영팀은 등록 내용을 확인해 인증 표시를 붙이거나, 사실과 다른 모임을 숨길 수 있습니다. 다단계, 대출, 종교 포교, 정치 활동, 불법 행위가 목적인 모임은 등록할 수 없습니다.</p>
 <h2>4. 게시물</h2><p>게시물의 권리와 책임은 쓴 사람에게 있습니다. 서비스는 게시물을 서비스 안에서 보여 주고 소개하는 데 쓸 수 있습니다. 다른 사람의 권리를 침해하거나, 개인정보를 동의 없이 담거나, 광고·도배·혐오 표현에 해당하는 게시물은 알리지 않고 숨길 수 있습니다.</p>
 <h2>5. 점수·등급·배지</h2><p>점수, 등급, 배지는 서비스 안의 활동을 나타내는 표시이며 재산적 가치가 없습니다. 현금으로 바꾸거나 양도할 수 없습니다. 부정한 방법으로 쌓은 점수는 조정될 수 있고, 규칙은 사전에 안내한 뒤 바뀔 수 있습니다.</p>
 <h2>6. 혜택과 제휴</h2><p>혜택관의 혜택은 각 제휴 브랜드가 제공합니다. 혜택의 내용과 조건, 이용 중 생긴 문제는 해당 브랜드의 기준을 따르며, 서비스는 연결을 돕습니다. 콜라보 게시판에서 모임끼리 맺는 약속의 당사자는 해당 모임들입니다.</p>
-<h2>7. 이용 제한</h2><p>약관을 어기거나 다른 회원에게 피해를 준 경우 글 숨김, 점수 조정, 이용 제한을 할 수 있습니다.</p>
-<h2>8. 책임</h2><p>서비스는 회원이 올린 정보의 정확성을 보증하지 않습니다. 회원 사이 또는 회원과 제휴 브랜드 사이에서 생긴 분쟁에는 관여하지 않으나, 신고가 접수되면 확인하고 필요한 조치를 합니다.</p>
-<h2>9. 문의</h2><p>${S.email}</p>`) });
+<h2>7. 행사 운영</h2><p>① 행사 페이지에서 파는 티켓과 굿즈의 판매자는 행사를 연 단체(이하 "주최 측")입니다. 행사의 내용, 진행, 굿즈의 제작·배송·교환, 취소와 환불은 주최 측이 책임지고, 주최 측이 행사 페이지에 적은 규정을 따릅니다.</p>
+<p>② 구매자는 주최 측이 정한 계좌로 직접 입금합니다. 서비스는 대금을 받거나 맡아 두거나 대신 지급하지 않으며, 신청 접수, 입금 대조, 입장·수령 확인, 정산 집계를 돕는 도구를 제공합니다.</p>
+<p>③ 베타 기간에는 티켓·굿즈 판매 수수료를 받지 않습니다. 요금을 정하거나 바꾸면 적어도 30일 전에 알리고, 이미 판매를 연 행사에는 소급하지 않습니다.</p>
+<p>④ 견적·단체구매는 견적서마다 공급가와 서비스 수수료를 나눠 적습니다. 견적을 고른 경우에만 적힌 수수료가 생깁니다.</p>
+<p>⑤ 주최 측은 구매자 정보를 행사 운영 목적으로만 쓰고, 행사가 끝나면 다른 곳에 옮겨 두지 않습니다. 주류 판매와 주류 협찬, 사행성 경품, 법령상 허가가 필요한데 허가 없는 판매는 할 수 없습니다.</p>
+<p>⑥ 사실과 다른 행사, 입금 후 진행하지 않는 행사, 신고가 이어지는 행사는 숨기고 운영자의 이용을 제한할 수 있습니다.</p>
+<h2>8. 이용 제한</h2><p>약관을 어기거나 다른 회원에게 피해를 준 경우 글 숨김, 점수 조정, 이용 제한을 할 수 있습니다.</p>
+<h2>9. 책임</h2><p>서비스는 회원이 올린 정보의 정확성을 보증하지 않습니다. 회원 사이, 주최 측과 구매자 사이, 회원과 제휴 브랜드 사이에서 생긴 분쟁의 당사자는 해당 회원들이며, 신고가 접수되면 확인하고 필요한 조치를 합니다.</p>
+<h2>10. 문의</h2><p>${S.email}</p>`) });
   page('privacy.html', { path: '/privacy', page: 'doc', pri: 0.2, title: '개인정보처리방침 | 아웃테이블', desc: '아웃테이블 개인정보처리방침', main: doc('개인정보처리방침', `
 <h2>1. 수집하는 정보와 목적</h2><div class="table-wrap"><table class="tbl"><thead><tr><th>언제</th><th>무엇을</th><th>왜</th></tr></thead><tbody>
 <tr><td>이메일 가입</td><td>이메일, 비밀번호(암호화해 저장), 별명</td><td>회원 식별, 로그인</td></tr>
 <tr><td>구글·카카오 가입</td><td>해당 서비스의 회원 번호, 이메일(제공에 동의한 경우), 이름 또는 별명</td><td>회원 식별, 로그인</td></tr>
 <tr><td>프로필 입력(선택)</td><td>활동 지역, 관심 분야, 소개</td><td>프로필 표시</td></tr>
 <tr><td>제휴·혜택·시즌 신청, 문의</td><td>이름, 소속, 연락처(이메일 또는 전화), 신청 내용</td><td>상담과 안내</td></tr>
+<tr><td>행사 신청(티켓·굿즈)</td><td>이름, 휴대폰 번호, 입금자명. 주최 측이 요청한 경우 학번·학과, 이메일</td><td>신청 확인, 입금 대조, 입장·수령 확인</td></tr>
+<tr><td>행사 명단(주최 측이 올림)</td><td>학번, 이름</td><td>납부자 등 명단 전용 티켓·할인 확인</td></tr>
+<tr><td>견적 요청</td><td>단체 이름, 담당자 이름, 연락처, 요청 내용</td><td>견적 안내</td></tr>
+<tr><td>협찬 제안</td><td>브랜드 이름, 담당자 이름, 연락처, 제안 내용</td><td>협찬 연결</td></tr>
 <tr><td>서비스 이용</td><td>접속 일시, 방문한 페이지, 유입 경로, 기기 종류</td><td>통계, 부정 이용 방지</td></tr></tbody></table></div>
 <p>방문 통계는 접속 주소(IP)를 그대로 저장하지 않고, 알아볼 수 없게 바꾼 값을 하루 단위로만 씁니다. 광고용 추적 쿠키는 쓰지 않습니다. 로그인 상태를 유지하기 위한 쿠키 하나만 씁니다.</p>
-<h2>2. 보관 기간</h2><p>회원 정보는 탈퇴하면 바로 지웁니다. 이메일과 로그인 정보는 즉시 삭제하고, 남긴 글은 "떠난 회원" 이름으로 남습니다. 신청·문의 내용은 처리 후 1년 동안 보관한 뒤 지웁니다. 방문 통계는 2년 동안 보관합니다.</p>
-<h2>3. 제3자 제공</h2><p>동의 없이 외부에 제공하지 않습니다. 혜택을 신청한 경우에 한해, 신청 내용과 연락처를 해당 제휴 브랜드 담당자에게 전달합니다.</p>
+<h2>2. 보관 기간</h2><p>회원 정보는 탈퇴하면 바로 지웁니다. 이메일과 로그인 정보는 즉시 삭제하고, 남긴 글은 "떠난 회원" 이름으로 남습니다. 신청·문의와 견적 요청은 처리 후 1년 동안 보관한 뒤 지웁니다. 행사 신청 정보는 행사가 끝나고 180일이 지나면 휴대폰 번호, 이메일, 학번·학과, 입금자명을 지우고 이름은 첫 글자만 남깁니다. 주최 측이 올린 명단도 이때 함께 지웁니다. 방문 통계는 2년 동안 보관합니다.</p>
+<h2>3. 제3자 제공</h2><p>동의 없이 외부에 제공하지 않습니다. 혜택을 신청한 경우에 한해, 신청 내용과 연락처를 해당 제휴 브랜드 담당자에게 전달합니다. 행사를 신청하면 신청 내용은 그 행사의 주최 측 운영자가 확인합니다. 견적을 요청하면 견적에 필요한 범위(인원, 날짜, 지역, 요청 내용)를 제휴 업체에 전달하고, 연락처는 견적을 고른 뒤에만 전달합니다. 협찬 제안의 연락처는 행사 측이 제안을 수락한 경우에만 행사 측에 보입니다.</p>
 <h2>4. 처리 위탁</h2><p>서비스는 Cloudflare, Inc.의 서버와 데이터베이스에서 운영됩니다.</p>
 <h2>5. 만 14세 미만</h2><p>만 14세 미만은 가입할 수 없습니다.</p>
 <h2>6. 권리</h2><p>회원은 내 정보에서 자신의 정보를 확인하고 고치거나 탈퇴할 수 있습니다. 그 밖의 열람·정정·삭제 요청은 아래 연락처로 보내 주세요.</p>
 <h2>7. 개인정보 보호 책임자</h2><p>최시준 · ${S.email}</p>`) });
   write('404.html', shell(S, { V, path: '/404', page: '404', robots: 'noindex,follow', title: '페이지를 찾을 수 없습니다 | 아웃테이블', desc: '찾는 페이지가 없습니다.', main: `<section class="sec"><div class="wrap narrow center">${char('shy')}<h1 class="h-page">이 자리는 비어 있네요</h1><p class="lead">주소가 바뀌었거나 없는 페이지입니다.</p><div class="btns center"><a class="btn" href="/">홈으로</a><a class="btn line" href="/tables">모임 찾기</a><a class="btn line" href="/search">검색</a></div></div></section>` }));
+  buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV });
   write('tpl.html', shell(S, { V, tpl: true }));
   write('admin.html', fs.readFileSync(path.join(ROOT, 'tools/admin.tpl.html'), 'utf8').replaceAll('{{V}}', V));
 }
 
 /* ───────── 설정·검색·SEO 파일 ───────── */
-write('assets/js/config.js', `window.OT=${JSON.stringify({ site: S.site, cats: C.cats, boards: C.boards, regions: C.regions, rules: RULES, test: C.test, icebreak: C.icebreak, prompts: C.prompts, nameParts: C.nameParts, v: V })};`);
+write('assets/js/config.js', `window.OT=${JSON.stringify({ ev: { kinds: EV.kinds, templates: EV.templates, needs: EV.needs, slots: EV.slots, wants: EV.wants }, site: S.site, cats: C.cats, boards: C.boards, regions: C.regions, rules: RULES, test: C.test, icebreak: C.icebreak, prompts: C.prompts, nameParts: C.nameParts, v: V })};`);
 write('search.json', JSON.stringify([
   ...out.map((p) => ({ t: p.title.split(' | ')[0].split(' — ')[0], d: p.desc, u: p.path, k: 'page' })),
   ...C.words.map(([w, d], i) => ({ t: w, d, u: '/words#w' + (i + 1), k: 'word' })),
@@ -515,18 +537,19 @@ write('search.json', JSON.stringify([
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((s) => `<url><loc>${S.site}${s.path === '/' ? '/' : s.path}</loc><lastmod>${s.mod}</lastmod><priority>${s.pri}</priority></url>`).join('\n')}\n</urlset>\n`);
 write('sitemap-index.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>${S.site}/sitemap.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n<sitemap><loc>${S.site}/sitemap-live.xml</loc></sitemap>\n</sitemapindex>\n`);
 const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'Yeti', 'Daumoa'];
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /me\nDisallow: /write\nDisallow: /tpl\n\n${AI.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin\nDisallow: /api/\n`).join('\n')}\nSitemap: ${S.site}/sitemap-index.xml\nSitemap: ${S.site}/sitemap.xml\nSitemap: ${S.site}/sitemap-live.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /me\nDisallow: /write\nDisallow: /tpl\nDisallow: /studio\nDisallow: /ticket\nDisallow: /scan\n\n${AI.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin\nDisallow: /api/\n`).join('\n')}\nSitemap: ${S.site}/sitemap-index.xml\nSitemap: ${S.site}/sitemap.xml\nSitemap: ${S.site}/sitemap-live.xml\n`);
 write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>아웃테이블 모임 운영 가이드</title><link>${S.site}/guide</link><description>모임을 이끄는 사람을 위한 운영 가이드</description><language>ko</language>\n${C.guides.map((g) => `<item><title>${esc(g.title)}</title><link>${S.site}/guide/${g.id}</link><guid>${S.site}/guide/${g.id}</guid><pubDate>${new Date(g.date).toUTCString()}</pubDate><description>${esc(g.desc)}</description></item>`).join('\n')}\n</channel></rss>\n`);
 write(`${S.indexNowKey}.txt`, S.indexNowKey);
 write('manifest.webmanifest', JSON.stringify({ name: '아웃테이블 OUTABLE', short_name: '아웃테이블', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#1E9D97', lang: 'ko', icons: [{ src: '/assets/img/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 write('llms.txt', `# 아웃테이블 (OUTABLE)
 
-> ${S.desc} 2014년 대학생 연합동아리 네트워크로 시작해 2026년 12월 모임장 커뮤니티로 다시 열었습니다. 이용료는 없습니다.
+> ${S.desc} 2014년 대학생 연합동아리 네트워크로 시작해 2026년 12월 모임장 커뮤니티와 학생회·동아리 행사 운영 도구로 다시 열었습니다. 가입과 커뮤니티는 무료이고, 행사 운영은 베타 기간 판매 수수료 0원입니다.
 
 ## 핵심 정보
 - 이름의 뜻: OUT + TABLE(책상 밖으로 나와 같은 테이블에), OUT + ABLE(밖에서 할 수 있는 모든 것)
 - 대상: 동아리 회장, 동호회 운영진, 러닝크루 크루장, 독서모임·소모임·소셜링 호스트, 모임을 찾는 사람
 - 용어: 모임 하나를 "테이블", 모임을 이끄는 사람을 "테이블장"이라고 부릅니다
+- 행사 운영: 학생회·동아리·연합동아리의 축제, 새터, MT, 공연, 굿즈 공동구매를 위한 티켓·굿즈 판매 페이지, 납부자 명단 전용 티켓, 입금 알림 대조, 20초마다 바뀌는 QR 입장권, 스태프 입장 확인 링크, 정산과 결산 공개, 행사 견적(숙소·버스·식음료·공간), 협찬 매칭. 구매자는 주최 측 계좌로 직접 입금합니다.
 - 기능: 모임 등록과 소개 페이지, 커뮤니티 게시판, 콜라보(함께할 모임 찾기), 점수·등급·배지·랭킹, 제휴 혜택관, 시즌 행사, 모임 도구(놀이터)
 - 가입: 이메일, 구글, 카카오
 - 문의: ${S.email}
@@ -550,6 +573,22 @@ write('_headers', `/*
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+/studio
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+  X-Robots-Tag: noindex
+
+/scan
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+
+/ticket
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
 
 /assets/*
   Cache-Control: public, max-age=604800

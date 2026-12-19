@@ -208,3 +208,6 @@ INSERT OR IGNORE INTO posts (id, board, author, title, body, pinned, created_at)
 3. 멤버 개인의 연락처나 사진은 본인 동의 없이 올리지 않습니다.
 4. 다단계, 대출, 종교 포교, 정치 활동 홍보는 받지 않습니다.
 5. 불편한 글은 신고 버튼으로 알려 주세요. 운영팀이 확인합니다.', 1, '2026-12-08T09:05:00.000Z');
+
+-- 행사 운영 표(ev_events, ev_managers, ev_items, ev_orders, ev_lines, ev_passes, ev_roster, ev_ledger, ev_scans,
+-- ev_quotes, ev_quote_opts, sp_offers, sp_matches)는 functions/_lib/ev.js 의 DDL 로 첫 요청 때 자동으로 만들어집니다.

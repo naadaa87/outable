@@ -4,6 +4,22 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
+/studio
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+  X-Robots-Tag: noindex
+
+/scan
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+
+/ticket
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
 /assets/*
   Cache-Control: public, max-age=604800
 
