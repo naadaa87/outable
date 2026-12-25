@@ -144,3 +144,14 @@ wrangler pages dev --binding ADMIN_KEY=test
 - 사진을 더하려면 두 크기로 저장해 `assets/img/archive/` 에 넣고, `data/archive.json` 의 `photos` 에 이름·가로세로·설명을 적은 뒤 `tools/build.mjs` 의 사진첩 부분에 이름을 넣습니다.
 - 사진 속 본인이 내려 달라고 하면 파일을 지우고 `photos` 항목과 쓰인 곳을 뺀 뒤 다시 빌드합니다. 사진첩 아래에 요청 받을 메일 주소가 적혀 있습니다.
 - 연락처·이름이 적힌 포스터는 제목 부분만 잘라 실었습니다. 원본을 그대로 올리지 마세요.
+
+
+## 11. 읽을거리·안내 페이지·도구(검색 노출용 콘텐츠)
+
+- **행사 운영 가이드, 사전, 질문**: `data/content-ev.mjs`. 가이드 한 편은 `answer`(맨 위 요약), `points`(핵심), `steps`(순서), `sections`, `table`, `faq`, `links` 로 이뤄집니다. 기존 모임 운영 가이드는 `data/content.mjs`, 거기에 더하는 핵심·질문·링크는 `content-ev.mjs` 의 `guideExtras`.
+- **행사 종류별 안내** `/organize/<종류>`(축제·새터·MT·공연·굿즈·파티·체육대회·정기모임)와 **대상별 안내** `/for/student-council`, `/for/club`, `/for/brand`: `content-ev.mjs` 의 `kindPages`, `forPages`. 화면 틀은 `tools/build-plus.mjs`.
+- **도구**: `/play/budget`(예산·참가비 계산기), `/play/checklist`(준비 체크리스트, 내용은 `checklists`), `/play/sponsor-mail`(협찬 제안 메일). 화면은 `tools/build-plus.mjs`, 동작은 `assets/js/ev.js`. 입력값은 서버로 보내지 않습니다.
+- **검색·AI 노출 파일**(빌드 때 자동 생성): `sitemap.xml`(사진 포함), `rss.xml`, `llms.txt`(요약), `llms-full.txt`(가이드 전문·사전·질문), `robots.txt`, 페이지마다 구조화 데이터(Article, FAQPage, HowTo, Service, DefinedTermSet, ItemList, BreadcrumbList).
+- 글을 더하거나 고친 뒤에는 `node tools/build.mjs` → 커밋·푸시. 배포 뒤 관리자 화면의 IndexNow 버튼을 누르면 네이버·빙에 바뀐 주소를 알립니다.
+- 사이트 전체에서 **행사 날짜는 적지 않습니다**(사진 설명, 사진첩, 시즌 행사). 연혁은 연도까지만 적습니다.
+- 검색 등록에 필요한 값: `data/site.json` 의 `verify.google`, `verify.naver`, `verify.bing` 에 각 검색 도구가 주는 확인 값을 넣고 빌드합니다.

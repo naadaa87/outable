@@ -66,7 +66,7 @@ ${tpl ? '{{MAIN}}' : main}
       <div><h3>모임</h3><a href="/tables">모임 찾기</a><a href="/register">모임 등록</a><a href="/collab">콜라보</a><a href="/ranking">랭킹</a></div>
       <div><h3>읽을거리</h3><a href="/guide">모임 운영 가이드</a><a href="/words">모임 사전</a><a href="/play">놀이터</a><a href="/community">커뮤니티</a></div>
       <div><h3>행사 운영</h3><a href="/organize">행사 운영 안내</a><a href="/events">행사 찾기</a><a href="/studio">행사 스튜디오</a><a href="/quote">견적 요청</a><a href="/sponsor">협찬 매칭</a><a href="/ticket">내 티켓</a></div>
-      <div><h3>함께하기</h3><a href="/benefits">혜택관</a><a href="/partner">제휴·협업 신청</a><a href="mailto:${S.email}">${S.email}</a></div>
+      <div><h3>함께하기</h3><a href="/for/student-council">학생회용 안내</a><a href="/for/club">동아리용 안내</a><a href="/for/brand">브랜드용 안내</a><a href="/benefits">혜택관</a><a href="/partner">제휴·협업 신청</a><a href="mailto:${S.email}">${S.email}</a></div>
     </nav>
   </div>
   <div class="wrap foot-low"><span>© 2014–2026 OUTABLE</span><span><a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/rss.xml">RSS</a></span></div>

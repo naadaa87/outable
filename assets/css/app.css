@@ -427,3 +427,21 @@ details.card summary{cursor:pointer;font-weight:700}
 @media (prefers-reduced-motion:reduce){.ph[data-zoom] img{transition:none}}
 .hero-photos .hp-a figcaption{text-align:right}
 .prose .founder~.btns{clear:both;padding-top:6px}
+.arc-head{grid-template-columns:1fr}
+
+/* ═════ 가이드 본문 보강 · 행사 종류별 안내 · 행사 도구 ═════ */
+.points{border:1.5px solid var(--sun);background:var(--sun-l);border-radius:var(--r-s);padding:14px 20px;margin:18px 0}.points ul{margin:6px 0 0;padding-left:18px}.points li{margin:3px 0}
+.toc{border:1px solid var(--line);border-radius:var(--r-s);padding:14px 20px;margin:18px 0 26px;background:#fff;font-size:15px}.toc ol{margin:6px 0 0;padding-left:20px}.toc li{margin:3px 0}
+.prose h2[id],.ck h2{scroll-margin-top:84px}
+.guide-steps{margin:14px 0 24px}.guide-steps li b{display:inline;margin-right:4px}
+.rel{margin:26px 0 18px;border-left:4px solid var(--fire)}.rel .link-list{margin:6px 0 0}.rel .link-list a{font-weight:600;color:var(--teal-d);padding:9px 2px}
+.guide-nav{margin:0 0 6px;gap:8px}.guide-nav .chip,.kind-chips .chip{font-size:14px;padding:7px 13px;text-decoration:none}.guide-nav .chip:hover,.kind-chips .chip:hover{border-color:var(--teal);color:var(--teal-d)}
+.kind-chips{margin:14px 0 0;gap:8px}.center-chips{justify-content:center;margin-top:22px}
+.kind-hero .hero-note{font-size:13.5px;color:var(--sub);margin:10px 0 0}
+.pain-list{list-style:none;padding:0;margin:10px 0 22px}.pain-list li{padding:10px 14px 10px 40px;border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:8px;position:relative;background:#fff}.pain-list li::before{content:'✕';position:absolute;left:14px;top:9px;color:var(--fire);font-weight:800}
+.big-num{font-size:20px;margin:0 0 6px}.big-num b{font-size:32px;color:var(--teal-d);font-weight:800;margin-left:6px}
+.result .tbl{background:#fff;margin:12px 0}.result td.neg{color:#C0392B;font-weight:700}
+.ck{margin:0 0 26px}.ck h2{font-size:22px;margin:8px 0 4px}.ck h3{font-size:15px;color:var(--fire);margin:18px 0 6px;font-family:'Jost','Pretendard Variable',sans-serif}
+.ck-list{list-style:none;padding:0;margin:0 0 6px}.ck-list li{border-bottom:1px solid var(--line)}.ck-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;cursor:pointer}.ck-list input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal);flex:none}.ck-list input:checked+span{color:var(--mute);text-decoration:line-through}
+#sm-out{margin-top:20px;display:flex;flex-direction:column;gap:10px}#sm-out[hidden]{display:none}.sm-label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}#sm-subject,#sm-body{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:var(--r-s);font:inherit;font-size:14.5px;background:var(--soft)}#sm-body{line-height:1.7}
+@media print{.tool,.btns,.prose>h2+p,.crumb,.lead{}.ck[hidden]{display:none!important}.ck-list label{padding:6px 2px}body[data-page="play-checklist"] .tool,body[data-page="play-checklist"] .prose,body[data-page="play-checklist"] .mt,body[data-page="play-checklist"] .ck p{display:none!important}}

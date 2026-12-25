@@ -1,5 +1,5 @@
 /* 행사 운영 페이지 — build.mjs 에서 불러 씁니다 */
-export function buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV }) {
+export function buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV, E }) {
   const K = EV.kinds;
   const kindChips = (base) => Object.entries(K).map(([k, [n, e]]) => `<a class="cat-chip" href="${base}?kind=${k}" data-kind="${k}"><span>${e}</span>${n}</a>`).join('');
 
@@ -83,7 +83,9 @@ export function buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV }) {
 
 <section class="sec tint"><div class="wrap">
   <h2 class="sec-title">이런 행사에 씁니다</h2>
-  <div class="grid3">${uses.map(([k, t, d]) => `<div class="card use"><span class="f-ico">${K[k][1]}</span><h3>${t}</h3><p>${d}</p><a class="btn sm line" href="/studio#/new?tpl=${k}" data-cta="org_tpl_${k}">이 틀로 시작하기</a></div>`).join('')}</div>
+  <div class="grid3">${uses.map(([k, t, d]) => `<div class="card use"><span class="f-ico">${K[k][1]}</span><h3>${t}</h3><p>${d}</p><div class="btns"><a class="btn sm line" href="/studio#/new?tpl=${k}" data-cta="org_tpl_${k}">이 틀로 시작하기</a><a class="btn sm line" href="/organize/${k}">자세히 보기</a></div></div>`).join('')}</div>
+  <p class="chips kind-chips center-chips">${Object.entries(E.kindPages).map(([k, o]) => `<a class="chip" href="/organize/${o.slug}">${K[k][1]} ${K[k][0]}</a>`).join('')}</p>
+  <p class="center">${E.forPages.map((o) => `<a class="btn sm line" href="/for/${o.slug}">${o.name}용 안내</a>`).join(' ')}</p>
 </div></section>
 
 <section class="sec"><div class="wrap">

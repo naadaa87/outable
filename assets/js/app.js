@@ -340,7 +340,7 @@
 
   /* ── 행사 운영 화면은 ev.js 가 맡습니다 ── */
   window.OTK = { $, $$, esc, num, ago, qs, store, api, toast, modal, closeModal, reward, event, formData, busy, meReady, me: () => ME };
-  if (['event', 'events', 'ticket', 'studio', 'scan', 'quote', 'sponsor', 'report', 'organize'].includes(page)) {
+  if (['event', 'events', 'ticket', 'studio', 'scan', 'quote', 'sponsor', 'report', 'organize', 'play-budget', 'play-checklist', 'play-sponsor-mail'].includes(page)) {
     const s = document.createElement('script'); s.src = '/assets/js/ev.js?v=' + (OT.v || ''); s.defer = true; document.body.appendChild(s);
   }
 })();

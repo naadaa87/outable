@@ -516,5 +516,72 @@
     }
   };
 
+  /* ══════════ 행사 예산·참가비 계산기 ══════════ */
+  P['play-budget'] = () => {
+    const f = $('#budget-form'), out = $('#budget-out'); const n = (v) => parseInt(String(v || '').replace(/[^\d]/g, ''), 10) || 0;
+    f.onsubmit = (e) => {
+      e.preventDefault(); const b = form(f);
+      const people = Math.max(1, n(b.people)), fixed = n(b.f_place) + n(b.f_bus) + n(b.f_etc) + n(b.f_more), per = n(b.p_food) + n(b.p_etc), support = n(b.support), rate = n(b.reserve) / 100, unit = n(b.unit) || 1000;
+      if (!fixed && !per) return toast('비용을 하나 이상 적어 주세요.');
+      const cost = (p) => Math.round((fixed + per * p) * (1 + rate));
+      const need = Math.max(0, cost(people) - support);
+      const fee = Math.ceil(need / people / unit) * unit;
+      const row = (p) => { const short = cost(p) - support - fee * p; return `<tr><td>${num(p)}명</td><td class="r">${num(cost(p))}원</td><td class="r">${num(fee * p)}원</td><td class="r ${short > 0 ? 'neg' : ''}">${short > 0 ? num(short) + '원 모자람' : num(-short) + '원 남음'}</td></tr>`; };
+      const p90 = Math.max(1, Math.round(people * 0.9)), p80 = Math.max(1, Math.round(people * 0.8));
+      out.hidden = false;
+      out.innerHTML = `<p class="big-num">1인 참가비 <b>${num(fee)}원</b></p><p class="mute small">전체 비용 ${num(cost(people))}원(예비비 ${num(cost(people) - (fixed + per * people))}원 포함)에서 지원금 ${num(support)}원을 뺀 ${num(need)}원을 ${num(people)}명으로 나누고 ${num(unit)}원 단위로 올렸습니다.</p>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>실제 인원</th><th class="r">전체 비용</th><th class="r">걷히는 참가비</th><th class="r">차이</th></tr></thead><tbody>${row(people)}${row(p90)}${row(p80)}</tbody></table></div>
+        <p class="small">고정비가 ${num(fixed)}원이라 인원이 줄어도 그만큼은 그대로 나갑니다. 차이가 크면 예상 인원을 줄여 다시 계산해 보세요.</p>
+        <div class="btns"><a class="btn sm" href="/studio#/new">이 참가비로 신청 받기</a><a class="btn sm line" href="/quote">숙소·버스 견적 받기</a></div>`;
+      event('tool_budget'); out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  };
+
+  /* ══════════ 행사 준비 체크리스트 ══════════ */
+  P['play-checklist'] = () => {
+    const KEY = 'ot_checklist'; let saved = {}; try { saved = JSON.parse(store.get(KEY) || '{}'); } catch {}
+    const secs = $$('.ck'); let kind = qs.get('kind') && $(`.ck[data-ck="${qs.get('kind')}"]`) ? qs.get('kind') : secs[0].dataset.ck;
+    const paint = () => {
+      secs.forEach((s) => (s.hidden = s.dataset.ck !== kind)); $$('#ck-kind button').forEach((b) => b.classList.toggle('on', b.dataset.v === kind));
+      const boxes = $$(`.ck[data-ck="${kind}"] input`); const done = boxes.filter((b) => b.checked).length;
+      $('#ck-prog').textContent = `${boxes.length}가지 가운데 ${done}가지를 마쳤습니다.`;
+    };
+    $$('.ck input').forEach((b) => { b.checked = !!saved[b.dataset.id]; b.onchange = () => { if (b.checked) saved[b.dataset.id] = 1; else delete saved[b.dataset.id]; store.set(KEY, JSON.stringify(saved)); paint(); }; });
+    $$('#ck-kind button').forEach((b) => (b.onclick = () => { kind = b.dataset.v; history.replaceState(null, '', '?kind=' + kind); paint(); }));
+    $('#ck-print').onclick = () => window.print();
+    $('#ck-reset').onclick = () => { if (!confirm('이 행사의 체크 표시를 모두 지울까요?')) return; $$(`.ck[data-ck="${kind}"] input`).forEach((b) => { b.checked = false; delete saved[b.dataset.id]; }); store.set(KEY, JSON.stringify(saved)); paint(); };
+    paint();
+  };
+
+  /* ══════════ 협찬 제안 메일 만들기 ══════════ */
+  P['play-sponsor-mail'] = () => {
+    const f = $('#sm-form'), out = $('#sm-out');
+    f.onsubmit = (e) => {
+      e.preventDefault(); const b = form(f); const slots = [].concat(b.slots || []);
+      const brand = (b.brand || '').trim() || '귀사'; const greet = (b.brand || '').trim() ? `${b.brand.trim()} 담당자님께` : '담당자님께';
+      const L = [];
+      L.push(`안녕하세요, ${greet}.`);
+      L.push(`${b.org}${b.name ? ' ' + b.name : ''}입니다. ${b.when ? b.when + '에 열리는 ' : ''}「${b.event}」에 ${brand}와 함께할 수 있을지 여쭙고자 연락드립니다.`);
+      L.push('');
+      L.push('1. 어떤 행사인가요');
+      L.push(`- 참가 인원: 약 ${num(parseInt(String(b.people).replace(/[^\d]/g, ''), 10) || 0)}명${b.audience ? `\n- 참가자: ${b.audience}` : ''}${b.record ? `\n- 지난 실적: ${b.record}` : ''}`);
+      L.push('');
+      L.push(`2. ${brand}에 드릴 수 있는 것`);
+      L.push(slots.length ? slots.map((x) => `- ${x}`).join('\n') : '- (행사에서 브랜드가 노출되는 자리를 적어 주세요)');
+      L.push('');
+      L.push('3. 부탁드리고 싶은 것');
+      L.push(`- ${b.want || '(받고 싶은 물품이나 지원을 적어 주세요)'}`);
+      L.push('');
+      L.push('행사가 끝나면 실제 참가 인원과 노출 사진을 정리해 결과를 보내 드리겠습니다. 검토해 보시고 편하실 때 회신 부탁드립니다. 조건은 맞춰 조정할 수 있습니다.');
+      L.push('');
+      L.push('감사합니다.');
+      L.push(`${b.org}${b.name ? ' ' + b.name : ''}${b.contact ? '\n' + b.contact : ''}`);
+      $('#sm-subject').value = `[협찬 제안] ${b.org} 「${b.event}」 · 약 ${b.people}명`;
+      $('#sm-body').value = L.join('\n'); out.hidden = false; event('tool_sponsor_mail'); out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    $('#sm-copy').onclick = () => copy($('#sm-body').value, '본문을 복사했습니다.');
+    $('#sm-copy-s').onclick = () => copy($('#sm-subject').value, '제목을 복사했습니다.');
+  };
+
   if (P[page]) Promise.resolve().then(P[page]).catch((e) => console.error(e));
 })();

@@ -5,7 +5,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shell, esc, crumb, faqLd, faqHtml, hero } from './shell.mjs';
 import { buildEv } from './build-ev.mjs';
-import * as C from '../data/content.mjs';
+import { buildPlus, guideParts, plusTools } from './build-plus.mjs';
+import * as C0 from '../data/content.mjs';
+import * as E from '../data/content-ev.mjs';
+
+/* 기존 가이드에 핵심 정리·질문·관련 링크를 더하고, 행사 운영 글·낱말·질문을 합칩니다 */
+const C = {
+  ...C0,
+  guides: [...C0.guides.map((g) => { const x = E.guideExtras[g.id]; return x ? { ...g, ...(x.points ? { points: x.points } : {}), ...(x.links ? { links: x.links } : {}), faq: [...g.faq, ...(x.faq || [])], updated: '2026-12-25' } : g; }), ...E.evGuides],
+  words: [...C0.words, ...E.evWords],
+  faq: [...C0.faq, ...E.evFaq],
+};
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -35,7 +45,8 @@ function page(file, o) {
 }
 const ORG = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': S.site + '/#org', name: '아웃테이블', alternateName: ['OUTABLE', '아웃테이블 커뮤니티'], url: S.site, logo: S.site + '/assets/img/icon-512.png',
-  description: S.desc, foundingDate: '2014', email: S.email, slogan: 'OUT + TABLE, OUT + ABLE', knowsAbout: ['모임 운영', '동아리', '동호회', '러닝크루', '독서모임', '소셜링', '연합 행사', '모임 협찬과 제휴'],
+  description: S.desc, foundingDate: '2014', email: S.email, slogan: 'OUT + TABLE, OUT + ABLE', knowsAbout: ['모임 운영', '동아리', '동호회', '러닝크루', '독서모임', '소셜링', '연합 행사', '모임 협찬과 제휴', '학생회 행사 운영', '대학 축제 티켓', '새터·OT', 'MT', '과잠 공동구매', '행사 결산 공개'],
+  founder: { '@type': 'Person', name: '최시준', url: 'https://choisijun.com' }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: S.email, availableLanguage: 'Korean' },
 };
 const catChips = (base) => Object.entries(C.cats).map(([k, [n, e]]) => `<a class="cat-chip" href="${base}?cat=${k}"><span>${e}</span>${n}</a>`).join('');
 const char = (n, alt = '') => `<img class="char" src="/assets/img/char-${n}.png" alt="${alt}" loading="lazy">`;
@@ -47,7 +58,7 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
 
 /* ───────── 홈 ───────── */
 {
-  const homeFaq = C.faq.slice(0, 6);
+  const homeFaq = [C0.faq[0], C0.faq[1], E.evFaq[1], E.evFaq[2], E.evFaq[3], E.evFaq[8]];
   const main = `
 <section class="hero hero-photo">
   <div class="wrap hero-in">
@@ -72,8 +83,8 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
 <section class="sec"><div class="wrap">
   <div class="three-head">
     <div><p class="kicker">WHY</p><h2 class="sec-title">장소, 후원, 홍보.<br>십 년 전에도 같은 고민이었습니다</h2>
-      <p>2016년 문화기획자 파티 포스터는 아웃테이블을 이렇게 소개했습니다. "동아리를 운영하며 가장 어려운 장소, 후원, 홍보를 해결하기 위해 만들어진 모임." 다시 여는 아웃테이블도 이 세 가지에서 시작합니다.</p></div>
-    <figure class="ph poster" data-zoom="/assets/img/archive/poster-party3.jpg"><img src="/assets/img/archive/poster-party3.jpg" width="1000" height="649" alt="제3회 대학생 문화기획자 네트워킹 파티 포스터의 제목 부분" loading="lazy" decoding="async"><figcaption>2016.04 · 제3회 문화기획자 파티 포스터</figcaption></figure>
+      <p>초기 문화기획자 파티 포스터는 아웃테이블을 이렇게 소개했습니다. "동아리를 운영하며 가장 어려운 장소, 후원, 홍보를 해결하기 위해 만들어진 모임." 다시 여는 아웃테이블도 이 세 가지에서 시작합니다.</p></div>
+    <figure class="ph poster" data-zoom="/assets/img/archive/poster-party3.jpg"><img src="/assets/img/archive/poster-party3.jpg" width="1000" height="649" alt="제3회 대학생 문화기획자 네트워킹 파티 포스터의 제목 부분" loading="lazy" decoding="async"><figcaption>문화기획자 파티 포스터</figcaption></figure>
   </div>
   <div class="grid3 three">
     <div class="card"><span class="three-n">01</span><h3>장소</h3><p>정기 모임과 뒤풀이는 제휴 공간에서, MT와 새터의 숙소·버스는 한 번의 요청으로 비교 견적을 받습니다.</p><p class="three-links"><a href="/benefits">혜택관 →</a><a href="/quote">행사 견적 →</a></p></div>
@@ -83,7 +94,7 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
 </div></section>
 
 <section class="sec tint then"><div class="wrap">
-  <div class="sec-head"><div><p class="kicker">2015</p><h2 class="sec-title">그때의 테이블</h2></div><a href="/archive">사진첩 보기 →</a></div>
+  <div class="sec-head"><div><p class="kicker">ARCHIVE</p><h2 class="sec-title">그때의 테이블</h2></div><a href="/archive">사진첩 보기 →</a></div>
   <p class="then-lead">동아리 대표들이 저녁을 먹으며 고민을 나누고, 처음 만난 동아리끼리 함께할 일을 찾던 자리입니다.</p>
   <div class="mosaic">
     ${photo('party-wide', { cls: 'm-a', sizes: '(max-width:700px) 100vw, 720px' })}
@@ -109,7 +120,8 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
     <p>학생회·동아리·연합동아리를 위한 행사 운영 도구를 열었습니다. 판매 페이지를 만들고, 입금을 대조하고, 입장을 확인하고, 결산까지 공개합니다.</p>
     <ul class="ev-points"><li>납부자 명단 전용 티켓과 할인가</li><li>20초마다 바뀌는 QR 티켓, 스태프 링크로 입장 확인</li><li>과잠·굿즈 사이즈별 발주표</li><li>MT·새터 숙소·버스 비교 견적, 브랜드 협찬 매칭</li></ul>
     <div class="btns"><a class="btn" href="/organize" data-cta="home_ev">행사 운영 알아보기</a><a class="btn line" href="/studio#/new" data-cta="home_ev_start">바로 만들기</a></div>
-    <p class="mute small">베타 기간 판매 수수료 0원</p></div>
+    <p class="mute small">베타 기간 판매 수수료 0원</p>
+    <p class="chips kind-chips">${Object.entries(E.kindPages).map(([k, o]) => `<a class="chip" href="/organize/${o.slug}">${EV.kinds[k][1]} ${esc(EV.kinds[k][0])}</a>`).join('')}</p></div>
   <div class="ev-band-list"><div class="sec-head"><h2 class="sec-title sm">지금 신청 받는 행사</h2><a href="/events">전체 보기 →</a></div><div id="home-events" class="ev-mini"><p class="mute small">불러오는 중…</p></div></div>
 </div></section>
 
@@ -141,15 +153,13 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
     <p class="kicker">SINCE 2014</p>
     <h2 class="sec-title">스물다섯 개의 동아리가<br>한 테이블에 앉았던 날부터</h2>
     <p>아웃테이블은 2014년 겨울, 서울과 수도권의 대학생 연합동아리들이 서로 돕자고 만든 네트워크였습니다. 연합 웹진을 내고, 문화기획자 파티를 열고, 벚꽃 아래에서 함께 놀았습니다.</p>
-    <ol class="timeline compact">${[AR.timeline[1], AR.timeline[3], AR.timeline[4], AR.timeline[7], AR.timeline[8], AR.timeline[9]].map(([d, t]) => `<li><time>${d}</time><span>${esc(t)}</span></li>`).join('')}</ol>
+    <ol class="timeline compact">${AR.timeline.map(([d, t]) => `<li><time>${d}</time><span>${esc(t)}</span></li>`).join('')}</ol>
     <a class="btn line" href="/about">아웃테이블 이야기 읽기</a>
   </div>
   <div>
     <div class="card names">
-      <h3>2015년 포스터에 적힌 이름들</h3>
-      <p class="name-wall">${AR.clubs2015.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
-      <h3>2016년에 더해진 이름들</h3>
-      <p class="name-wall">${AR.clubs2016.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+      <h3>행사 포스터에 적힌 이름들</h3>
+      <p class="name-wall">${AR.clubs.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
       <p class="mute small">당시 행사 포스터에 실린 참여 단체입니다. 지금의 활동 여부나 현재 아웃테이블과의 관계를 뜻하지 않습니다.</p>
     </div>
     <div class="ob-box">${char('duo-cheer', '손을 들고 반기는 두 사람')}<div><b>그때 함께했던 분을 찾습니다</b><p>지금도 활동하는 동아리라면 OB 테이블로 먼저 모십니다.</p><a class="btn sm" href="/partner" data-cta="home_ob">연락하기</a></div></div>
@@ -164,14 +174,15 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
 
 <section class="sec"><div class="wrap two">
   <div><div class="sec-head"><h2 class="sec-title sm">모임 운영 가이드</h2><a href="/guide">전체 ${C.guides.length}편 →</a></div>
-    <ul class="link-list">${C.guides.slice(0, 6).map((g) => `<li><a href="/guide/${g.id}"><span class="chip">${esc(g.cat)}</span>${esc(g.title)}</a></li>`).join('')}</ul></div>
+    <ul class="link-list">${['festival-ticket', 'ot-saeteo', 'group-order', 'start-a-club', 'recruit-post', 'sponsorship-proposal', 'settlement-report'].map((id) => C.guides.find((g) => g.id === id)).map((g) => `<li><a href="/guide/${g.id}"><span class="chip">${esc(g.cat)}</span>${esc(g.title)}</a></li>`).join('')}</ul>
+    <p class="chips"><a class="chip" href="/words">모임 사전 ${C.words.length}개 낱말</a><a class="chip" href="/play">모임 도구</a><a class="chip" href="/play/checklist">행사 준비 체크리스트</a></p></div>
   <div><h2 class="sec-title sm">자주 묻는 것</h2>${faqHtml(homeFaq)}<p><a href="/faq">질문 더 보기 →</a></p></div>
 </div></section>
 
 <section class="cta-band"><div class="wrap"><h2>우리 모임의 자리를 만들어 두세요</h2><p>등록은 3분이면 끝납니다. 이용료는 없습니다.</p><a class="btn lg white" href="/register" data-cta="bottom_register">모임 등록하기</a></div></section>`;
   page('index.html', {
     path: '/', page: 'home', pri: 1.0,
-    title: '아웃테이블 OUTABLE — 모임장이 모이는 테이블 | 동아리·동호회·크루 커뮤니티',
+    title: '아웃테이블 OUTABLE — 모임장이 모이는 테이블 | 동아리·학생회 행사 운영과 모임 커뮤니티',
     image: '/assets/img/archive/party-room.jpg',
     desc: S.desc,
     main,
@@ -184,41 +195,41 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
   const cr = crumb(S, [['홈', '/'], ['아웃테이블 이야기', '/about'], ['사진첩']]);
   const g = (ids, cls = '') => `<div class="gal ${cls}">${ids.map((id) => photo(id, { sizes: '(max-width:700px) 100vw, 540px' })).join('')}</div>`;
   const main = `${cr.html}
-${hero('ARCHIVE', '사진첩', '2014년부터 2016년까지, 아웃테이블이 테이블을 폈던 날들의 기록입니다.', '<a class="btn line" href="/about">아웃테이블 이야기</a>')}
+${hero('ARCHIVE', '사진첩', '아웃테이블이 처음 테이블을 폈던 날들의 기록입니다.', '<a class="btn line" href="/about">아웃테이블 이야기</a>')}
 <section class="sec"><div class="wrap">
-  <div class="arc-head"><time>2015.01.11</time><div><h2>전체모임</h2><p>합류한 동아리의 대표들이 한자리에 모여 한 해에 함께할 일을 정했습니다. 회의가 끝나고는 같은 테이블에서 저녁을 먹었습니다.</p></div></div>
+  <div class="arc-head"><div><h2>전체모임</h2><p>합류한 동아리의 대표들이 한자리에 모여 한 해에 함께할 일을 정했습니다. 회의가 끝나고는 같은 테이블에서 저녁을 먹었습니다.</p></div></div>
   ${g(['partners-group', 'long-table'], 'g2')}
 </div></section>
 <section class="sec tint"><div class="wrap">
-  <div class="arc-head"><time>2015.02.27</time><div><h2>제1회 문화기획자 파티</h2><p>팀플레이스에서 열었습니다. 운영진 소개, 함께하고 싶은 활동, 1분 스피치, 네트워킹 순서였고 참여 단체에는 파트너 증서를 전했습니다. 테이블마다 서로 다른 동아리가 섞여 앉았습니다.</p></div></div>
+  <div class="arc-head"><div><h2>문화기획자 파티</h2><p>동아리를 이끄는 사람들이 처음 한자리에 모인 저녁입니다. 운영진 소개, 함께하고 싶은 활동, 1분 스피치, 네트워킹 순서였고 참여 단체에는 파트너 증서를 전했습니다. 테이블마다 서로 다른 동아리가 섞여 앉았습니다.</p></div></div>
   ${g(['party-room', 'party-wide', 'party-tables', 'party-talk'], 'g2')}
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="arc-head"><time>2015</time><div><h2>맛 vs 맛</h2><p>맛집 동아리 둘이 같은 식당에 마주 앉아 맛으로 겨룬 교류전입니다. 토요일과 일요일 이틀에 걸쳐 열렸습니다.</p></div></div>
+  <div class="arc-head"><div><h2>맛 vs 맛</h2><p>맛집 동아리 둘이 같은 식당에 마주 앉아 맛으로 겨룬 교류전입니다. 이틀에 걸쳐 열렸습니다.</p></div></div>
   <div class="gal g2">
     ${photo('mat-round', { sizes: '(max-width:700px) 100vw, 540px' })}
-    <figure class="ph vid"><video muted loop playsinline preload="none" poster="/assets/video/mat-vs-mat-2015.jpg" data-autoplay width="720" height="404" aria-label="식당의 둥근 테이블에 둘러앉아 이야기하는 사람들을 찍은 짧은 영상"><source src="/assets/video/mat-vs-mat-2015.mp4" type="video/mp4"></video><figcaption>2015 · 맛 vs 맛 토요일, 11초 영상(소리 없음)</figcaption></figure>
+    <figure class="ph vid"><video muted loop playsinline preload="none" poster="/assets/video/mat-vs-mat-2015.jpg" data-autoplay width="720" height="404" aria-label="식당의 둥근 테이블에 둘러앉아 이야기하는 사람들을 찍은 짧은 영상"><source src="/assets/video/mat-vs-mat-2015.mp4" type="video/mp4"></video><figcaption>맛 vs 맛 · 11초 영상(소리 없음)</figcaption></figure>
   </div>
 </div></section>
 <section class="sec tint"><div class="wrap">
-  <div class="arc-head"><time>2015.06 · 2016.04</time><div><h2>포스터</h2><p>2015년 6월에는 행사를 직접 기획할 문화기획단을 모집했고, 2016년 4월 1일에는 홍대 소셜팩토리에서 세 번째 문화기획자 파티를 열었습니다.</p></div></div>
+  <div class="arc-head"><div><h2>포스터</h2><p>행사를 직접 기획할 문화기획단을 모집했고, 문화기획자 파티는 세 번째까지 이어졌습니다.</p></div></div>
   <div class="gal g2">
-    <figure class="ph poster" data-zoom="/assets/img/archive/poster-planner.jpg"><img src="/assets/img/archive/poster-planner.jpg" width="1000" height="643" alt="문화기획단 모집 포스터의 제목 부분. 지구와 로켓 그림이 글자에 들어가 있다" loading="lazy" decoding="async"><figcaption>2015.06 · 문화기획단 모집 포스터</figcaption></figure>
-    <figure class="ph poster" data-zoom="/assets/img/archive/poster-party3.jpg"><img src="/assets/img/archive/poster-party3.jpg" width="1000" height="649" alt="제3회 대학생 문화기획자 네트워킹 파티 포스터의 제목 부분" loading="lazy" decoding="async"><figcaption>2016.04 · 제3회 문화기획자 파티 포스터</figcaption></figure>
+    <figure class="ph poster" data-zoom="/assets/img/archive/poster-planner.jpg"><img src="/assets/img/archive/poster-planner.jpg" width="1000" height="643" alt="문화기획단 모집 포스터의 제목 부분. 지구와 로켓 그림이 글자에 들어가 있다" loading="lazy" decoding="async"><figcaption>문화기획단 모집 포스터</figcaption></figure>
+    <figure class="ph poster" data-zoom="/assets/img/archive/poster-party3.jpg"><img src="/assets/img/archive/poster-party3.jpg" width="1000" height="649" alt="제3회 대학생 문화기획자 네트워킹 파티 포스터의 제목 부분" loading="lazy" decoding="async"><figcaption>문화기획자 파티 포스터</figcaption></figure>
   </div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="arc-head"><time>2014.04.05</time><div><h2>참여 단체의 순간</h2><p>아웃테이블에 함께한 단체들은 저마다 자기 행사를 열고 있었습니다. 여대생 페스티벌 시즌3의 강연 장면입니다.</p></div></div>
+  <div class="arc-head"><div><h2>참여 단체의 순간</h2><p>아웃테이블에 함께한 단체들은 저마다 자기 행사를 열고 있었습니다. 여대생 페스티벌의 강연 장면입니다.</p></div></div>
   ${g(['festival-talk'], 'g1')}
 </div></section>
 <section class="sec tint"><div class="wrap narrow prose">
   <h2>함께했던 이름들</h2>
-  <p class="name-wall">${[...AR.clubs2015, ...AR.clubs2016].map((n) => `<span>${esc(n)}</span>`).join('')}</p>
-  <p class="mute small">2015년과 2016년 행사 포스터에 실린 참여 단체입니다. 지금의 활동 여부나 현재 아웃테이블과의 관계를 뜻하지 않습니다.</p>
+  <p class="name-wall">${AR.clubs.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+  <p class="mute small">당시 행사 포스터에 실린 참여 단체입니다. 지금의 활동 여부나 현재 아웃테이블과의 관계를 뜻하지 않습니다.</p>
   <div class="note-box"><b>사진에 대해</b><br>모두 당시 아웃테이블 행사에서 찍은 기록 사진입니다. 사진 속 본인이 원하지 않으면 <a href="mailto:${S.email}?subject=${encodeURIComponent('사진 내림 요청')}">${S.email}</a>으로 알려 주세요. 확인하는 대로 내리겠습니다. 그때 찍은 사진이나 영상을 갖고 계신 분의 연락도 기다립니다.</div>
   <div class="btns"><a class="btn" href="/register">모임 등록하기</a><a class="btn line" href="/organize">행사 운영 알아보기</a></div>
 </div></section>`;
-  page('archive.html', { path: '/archive', page: 'archive', pri: 0.6, title: '사진첩 — 2014~2016 아웃테이블의 기록 | 아웃테이블', desc: '2015년 전체모임, 제1회 문화기획자 파티, 맛 vs 맛, 문화기획단 포스터까지. 대학생 연합동아리 네트워크 아웃테이블이 테이블을 폈던 날들의 사진과 영상.', image: '/assets/img/archive/party-wide.jpg', main,
+  page('archive.html', { path: '/archive', page: 'archive', pri: 0.6, title: '사진첩 — 연합동아리 네트워크 시절의 기록 | 아웃테이블', desc: '전체모임, 문화기획자 파티, 맛 vs 맛, 문화기획단 포스터까지. 대학생 연합동아리 네트워크로 시작한 아웃테이블이 처음 테이블을 폈던 날들의 사진과 영상.', image: '/assets/img/archive/party-wide.jpg', main,
     jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'ImageGallery', name: '아웃테이블 사진첩', url: S.site + '/archive', about: { '@id': S.site + '/#org' }, image: Object.keys(AR.photos).map((id) => ({ '@type': 'ImageObject', contentUrl: `${S.site}/assets/img/archive/${id}.jpg`, caption: AR.photos[id].cap })) }] });
 }
 
@@ -236,7 +247,7 @@ ${hero('ABOUT', '책상 밖으로 나와<br>같은 테이블에 앉는 일', '�
   <p>함께 한 일은 단순했습니다. 서로의 모집 공고를 나눠 실었고, 웹진을 만들었고, 회장들이 저녁을 먹으며 고민을 털어놓는 파티를 열었습니다. 봄에는 벚꽃 아래에서 게임을 했고, 맛집 동아리 둘이 맛으로 겨뤘습니다. 2016년에는 공간 운영자들과 동아리를 이어 모임 장소를 구했습니다.</p>
   <div class="ph-pair">${photo('partners-group', { sizes: '(max-width:700px) 100vw, 380px' })}${photo('long-table', { sizes: '(max-width:700px) 100vw, 380px' })}</div>
   <h2>세 낱말: PLAY, CREATION, COWORKER</h2>
-  <p>2015년 포스터 아래에는 늘 낱말 세 개가 있었습니다. 지금 사이트 곳곳에 있는 두 사람 캐릭터도 그때 그린 것입니다.</p>
+  <p>그때 포스터 아래에는 늘 낱말 세 개가 있었습니다. 지금 사이트 곳곳에 있는 두 사람 캐릭터도 그때 그린 것입니다.</p>
   <div class="word3"><div class="card"><span class="play-tri" aria-hidden="true"></span><h3>PLAY</h3><p>좋아하는 일을 하는 사람들의 모임. 내 생각이 실제 행사가 되는 경험.</p></div><div class="card">${char('duo-heart', '하트를 함께 든 두 사람 캐릭터')}<h3>CREATION</h3><p>모임과 모임이 만나 새로운 행사와 축제를 만듭니다.</p></div><div class="card">${char('duo-table', '테이블을 함께 든 두 사람 캐릭터')}<h3>COWORKER</h3><p>여러 모임이 함께 활동하고 콘텐츠를 만듭니다.</p></div></div>
   <p class="center"><a class="btn line" href="/archive">그때 사진 더 보기</a></p>
   <h2>다시 여는 이유</h2>
@@ -252,7 +263,7 @@ ${hero('ABOUT', '책상 밖으로 나와<br>같은 테이블에 앉는 일', '�
   <h2>지나온 길</h2>
   <ol class="timeline">${history.map(([d, t]) => `<li><time>${d}</time><span>${esc(t)}</span></li>`).join('')}</ol>
   <h2>만든 사람</h2>
-  <figure class="founder"><img src="/assets/img/archive/founder-2015.jpg" width="900" height="969" alt="OUTABLE 로고가 인쇄된 종이를 들고 있는 최시준" loading="lazy" decoding="async"><figcaption>2015.02.27 · 제1회 문화기획자 파티에서</figcaption></figure>
+  <figure class="founder"><img src="/assets/img/archive/founder-2015.jpg" width="900" height="969" alt="OUTABLE 로고가 인쇄된 종이를 들고 있는 최시준" loading="lazy" decoding="async"><figcaption>문화기획자 파티에서</figcaption></figure>
   <p>2014년에 아웃테이블을 기획한 최시준이 다시 엽니다. 이후 십 년 넘게 공간을 기획하고 운영하는 일을 해 왔고, 쏘플파티룸과 플레이션, Core Mood 같은 브랜드를 만들었습니다. 모임이 머물 자리와 모임이 만날 사람을 함께 고민합니다.</p>
   <div class="btns"><a class="btn" href="/register">모임 등록하기</a><a class="btn line" href="/partner">제휴·협업 문의</a></div>
 </div></section>`;
@@ -361,7 +372,7 @@ ${hero('COLLAB', '콜라보: 함께할 모임 찾기', '연합 행사, 교류전
   <div class="grid2" id="collab-list"><p class="mute">불러오는 중…</p></div>
   <p class="center"><button class="btn line" id="collab-more" hidden>더 보기</button></p>
 </div></section>
-<section class="sec tint"><div class="wrap narrow prose"><h2>2015년의 콜라보</h2><p>아웃테이블의 첫 콜라보는 맛집 동아리 두 곳이 맞붙은 "맛 vs 맛"이었습니다. 서로 다른 동아리가 부스를 하나씩 맡아 봄 행사를 함께 열기도 했습니다. 연합 행사를 처음 준비한다면 <a href="/guide/collab-event">다른 모임과 연합 행사 여는 법</a>을 먼저 읽어 보세요.</p></div></section>`;
+<section class="sec tint"><div class="wrap narrow prose"><h2>아웃테이블의 첫 콜라보</h2><p>아웃테이블의 첫 콜라보는 맛집 동아리 두 곳이 맞붙은 "맛 vs 맛"이었습니다. 서로 다른 동아리가 부스를 하나씩 맡아 봄 행사를 함께 열기도 했습니다. 연합 행사를 처음 준비한다면 <a href="/guide/collab-event">다른 모임과 연합 행사 여는 법</a>을 먼저 읽어 보세요.</p></div></section>`;
   page('collab.html', { path: '/collab', page: 'collab', pri: 0.8, title: '콜라보 — 연합 행사·교류전 함께할 모임 찾기 | 아웃테이블', desc: '다른 동아리·동호회와 연합 행사, 교류전, 공동 프로젝트를 열고 싶을 때 함께할 모임을 찾는 게시판입니다.', main: col, jsonld: [cc.ld] });
 }
 
@@ -458,7 +469,7 @@ ${hero('PARTNER', '제휴 · 협업', '모임을 만나고 싶은 브랜드, 공
 {
   const cr = crumb(S, [['홈', '/'], ['시즌 행사']]);
   const main = `${cr.html}
-${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한자리에 모입니다. 2015년에 열었던 행사들을 지금의 모임들과 다시 엽니다.')}
+${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한자리에 모입니다. 처음 아웃테이블에서 열었던 행사들을 지금의 모임들과 다시 엽니다.')}
 <section class="sec"><div class="wrap">
   <p class="note-box">2027년 일정은 참가 의향을 모은 뒤 확정합니다. 관심 있는 시즌에 미리 손을 들어 주세요. 확정되면 가장 먼저 알려 드립니다.</p>
   <div class="season-list">${seasons.map((s) => `
@@ -468,7 +479,7 @@ ${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한
   </article>`).join('')}</div>
 </div></section>
 <section class="sec tint"><div class="wrap narrow prose"><h2>함께 만들 분을 찾습니다</h2><p>시즌 행사는 운영팀 혼자 만들지 않습니다. 2015년에도 동아리마다 부스와 순서를 하나씩 맡았습니다. 기획에 참여하고 싶은 테이블장, 장소와 물품으로 함께하고 싶은 브랜드는 <a href="/partner">제휴·협업 신청</a>이나 <a href="/collab">콜라보 게시판</a>으로 알려 주세요.</p></div></section>`;
-  page('season.html', { path: '/season', page: 'season', pri: 0.7, title: '아웃테이블 시즌 — 벚꽃 앤딩·맛 vs 맛 리그·테이블 대항전·어워즈', desc: '동아리·동호회·크루가 한자리에 모이는 아웃테이블 시즌 행사. 4월 벚꽃 앤딩, 6월 맛 vs 맛 리그, 가을 테이블 대항전, 12월 테이블 어워즈의 참가 의향을 받습니다.', main,
+  page('season.html', { path: '/season', page: 'season', pri: 0.7, title: '아웃테이블 시즌 — 벚꽃 앤딩·맛 vs 맛 리그·테이블 대항전·어워즈', desc: '동아리·동호회·크루가 한자리에 모이는 아웃테이블 시즌 행사. 봄 벚꽃 앤딩, 초여름 맛 vs 맛 리그, 가을 테이블 대항전, 연말 테이블 어워즈의 참가 의향을 받습니다.', main,
     jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'ItemList', name: '아웃테이블 시즌 행사', itemListElement: seasons.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, description: s.line })) }] });
 }
 
@@ -482,9 +493,11 @@ ${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한
     ['name', '✨', '모임 이름 짓기', '분야를 고르면 어울리는 모임 이름을 지어 드립니다.', '모임 이름 짓기 — 동아리·소모임·러닝크루 이름 추천'],
     ['attend', '📅', '출석 체크', '하루 한 번 출석하고 10점. 7일 연속이면 30점을 더 드립니다.', '출석 체크 | 아웃테이블'],
   ];
+  const PT = plusTools({ esc, E, EV });
+  tools.splice(0, 0, ...PT.tools);
   const cr = crumb(S, [['홈', '/'], ['놀이터']]);
-  page('play.html', { path: '/play', page: 'play', pri: 0.8, title: '놀이터 — 모임 유형 테스트·아이스브레이킹·N빵 계산기 | 아웃테이블', desc: '모임에서 바로 쓰는 도구 모음. 우리 모임 유형 테스트, 아이스브레이킹 질문 뽑기, 회비 N빵 계산기, 조 편성기, 모임 이름 짓기.',
-    main: `${cr.html}${hero('PLAY', '놀이터', '모임에서 바로 꺼내 쓰는 작은 도구들.')}<section class="sec"><div class="wrap"><div class="grid3">${tools.map(([id, e, n, d]) => `<a class="card play-card" href="/play/${id}"><span class="f-ico lg">${e}</span><h2>${n}</h2><p>${d}</p></a>`).join('')}</div></div></section>`, jsonld: [cr.ld] });
+  page('play.html', { path: '/play', page: 'play', pri: 0.8, title: '놀이터 — 행사 예산 계산기·준비 체크리스트·협찬 메일·N빵 계산기 | 아웃테이블', desc: '모임과 행사에서 바로 쓰는 무료 도구 모음. 행사 예산·참가비 계산기, 행사 준비 체크리스트, 협찬 제안 메일 만들기, 회비 N빵 계산기, 조 편성기, 아이스브레이킹 질문, 모임 이름 짓기.',
+    main: `${cr.html}${hero('PLAY', '놀이터', '모임에서 바로 꺼내 쓰는 작은 도구들.')}<section class="sec"><div class="wrap"><div class="grid3">${tools.map(([id, e, n, d]) => `<a class="card play-card" href="/play/${id}"><span class="f-ico lg">${e}</span><h2>${n}</h2><p>${d}</p></a>`).join('')}</div></div></section>`, jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'ItemList', name: '아웃테이블 놀이터', itemListElement: tools.map(([id, , n], i) => ({ '@type': 'ListItem', position: i + 1, url: `${S.site}/play/${id}`, name: n })) }] });
 
   const body = {
     test: `<div class="card tool" id="test-box"><div id="test-stage"><p class="lead sm">우리 모임을 떠올리며 가장 가까운 답을 고르세요. 모두 ${C.test.questions.length}문항입니다.</p><button class="btn lg" id="test-start">시작하기</button></div></div>
@@ -502,6 +515,7 @@ ${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한
     attend: `<div class="card tool center"><p class="streak" id="attend-streak">–</p><p class="lead sm" id="attend-msg">로그인하면 출석을 기록할 수 있어요.</p><button class="btn lg" data-attend>오늘 출석하기</button></div>
 <div class="prose"><h2>출석 점수</h2><ul><li>하루 한 번 10점</li><li>7일 연속 출석할 때마다 30점 추가</li><li>7일 연속이면 "일주일 개근", 30일 연속이면 "한 달 개근" 배지</li></ul><p>쌓인 점수는 대표 모임의 점수에도 더해집니다. 점수 규칙 전체는 <a href="/levels">등급·점수·배지 안내</a>에 있습니다.</p></div>`,
   };
+  Object.assign(body, PT.body);
   for (const [id, e, n, d, t] of tools) {
     const c2 = crumb(S, [['홈', '/'], ['놀이터', '/play'], [n]]);
     page(`play/${id}.html`, { path: `/play/${id}`, page: 'play-' + id, pri: id === 'attend' ? 0.4 : 0.7, title: t.includes('아웃테이블') ? t : t + ' | 아웃테이블', desc: d + ' 아웃테이블 놀이터에서 무료로 쓸 수 있습니다.',
@@ -514,33 +528,35 @@ ${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한
 {
   const cr = crumb(S, [['홈', '/'], ['모임 운영 가이드']]);
   const cats = [...new Set(C.guides.map((g) => g.cat))];
-  page('guide.html', { path: '/guide', page: 'guide', pri: 0.9, title: '모임 운영 가이드 — 동아리·동호회·소모임 운영법 | 아웃테이블', desc: '모임 만들기, 회비 관리, 장소 구하기, 멤버 모집, 협찬 제안서, 연합 행사, 인수인계까지. 모임을 이끄는 사람을 위한 운영 가이드 모음.',
-    main: `${cr.html}${hero('GUIDE', '모임 운영 가이드', '모임을 만들고, 굴리고, 넘겨주기까지. 해 본 사람들이 정리한 방법.')}
-<section class="sec"><div class="wrap">${cats.map((c) => `<h2 class="sec-title sm">${esc(c)}</h2><div class="grid3">${C.guides.filter((g) => g.cat === c).map((g) => `<a class="card guide-card" href="/guide/${g.id}"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p></a>`).join('')}</div>`).join('')}
-<p class="center mt"><a class="btn line" href="/words">모임 사전 보기</a> <a class="btn line" href="/community?board=knowhow">운영 노하우 게시판</a></p></div></section>`,
-    jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'ItemList', name: '모임 운영 가이드', itemListElement: C.guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${S.site}/guide/${g.id}`, name: g.title })) }] });
+  const catOrder = ['행사 운영', ...cats.filter((c) => c !== '행사 운영')];
+  page('guide.html', { path: '/guide', page: 'guide', pri: 0.9, title: '모임·행사 운영 가이드 — 동아리·학생회·동호회 운영법 ' + C.guides.length + '편 | 아웃테이블', desc: '축제 입장권, 새터 준비, 과잠 공동구매, 입금 확인, 결산 공개, 협찬 제안부터 모임 만들기, 회비 관리, 멤버 모집, 인수인계까지. 모임과 행사를 이끄는 사람을 위한 운영 가이드.',
+    main: `${cr.html}${hero('GUIDE', '모임·행사 운영 가이드', '모임을 만들고, 행사를 열고, 다음 사람에게 넘겨주기까지. 글마다 맨 위에 답을 먼저 적었습니다.')}
+<section class="sec"><div class="wrap"><p class="chips guide-nav">${catOrder.map((c) => `<a class="chip" href="#cat-${encodeURIComponent(c)}">${esc(c)} ${C.guides.filter((g) => g.cat === c).length}</a>`).join('')}</p>${catOrder.map((c) => `<h2 class="sec-title sm" id="cat-${encodeURIComponent(c)}">${esc(c)}</h2><div class="grid3">${C.guides.filter((g) => g.cat === c).map((g) => `<a class="card guide-card" href="/guide/${g.id}"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p></a>`).join('')}</div>`).join('')}
+<h2 class="sec-title sm">함께 쓰는 도구</h2><div class="grid3"><a class="card guide-card" href="/play/budget"><h3>🧮 행사 예산·참가비 계산기</h3><p>비용을 넣으면 1인 참가비가 나옵니다.</p></a><a class="card guide-card" href="/play/checklist"><h3>✅ 행사 준비 체크리스트</h3><p>행사 종류별로 시기마다 할 일.</p></a><a class="card guide-card" href="/play/sponsor-mail"><h3>✉️ 협찬 제안 메일 만들기</h3><p>행사 정보를 넣으면 초안이 나옵니다.</p></a></div>
+<p class="center mt"><a class="btn line" href="/words">모임 사전 보기</a> <a class="btn line" href="/faq">자주 묻는 것</a> <a class="btn line" href="/community?board=knowhow">운영 노하우 게시판</a></p></div></section>`,
+    jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '모임·행사 운영 가이드', url: S.site + '/guide', isPartOf: { '@id': S.site + '/#site' }, mainEntity: { '@type': 'ItemList', numberOfItems: C.guides.length, itemListElement: C.guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${S.site}/guide/${g.id}`, name: g.title })) } }] });
   for (const g of C.guides) {
-    const c2 = crumb(S, [['홈', '/'], ['모임 운영 가이드', '/guide'], [g.title]]);
-    const others = C.guides.filter((x) => x.id !== g.id).sort((a, b) => (a.cat === g.cat ? -1 : 0) - (b.cat === g.cat ? -1 : 0)).slice(0, 4);
-    page(`guide/${g.id}.html`, { path: `/guide/${g.id}`, page: 'article', pri: 0.8, mod: g.date, ogType: 'article', title: `${g.title} | 아웃테이블 가이드`, desc: g.desc,
+    const c2 = crumb(S, [['홈', '/'], ['운영 가이드', '/guide'], [g.title]]);
+    const others = C.guides.filter((x) => x.id !== g.id).sort((a, b) => (a.cat === g.cat ? -1 : 0) - (b.cat === g.cat ? -1 : 0)).slice(0, 5);
+    const gp = guideParts(g, { S, esc, faqHtml, faqLd });
+    const ev = g.cat === '행사 운영';
+    page(`guide/${g.id}.html`, { path: `/guide/${g.id}`, page: 'article', pri: 0.8, mod: g.updated || g.date, ogType: 'article', title: `${g.title} | 아웃테이블 가이드`, desc: g.desc,
       main: `${c2.html}<article class="sec"><div class="wrap narrow prose">
-<p class="chips"><span class="chip">${esc(g.cat)}</span></p><h1 class="h-page">${esc(g.title)}</h1><p class="mute">아웃테이블 운영팀 · <time datetime="${g.date}">${g.date}</time></p>
-<div class="answer"><b>한눈에 보기</b><p>${esc(g.answer)}</p></div>
-${g.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
-<h2>자주 묻는 것</h2>${faqHtml(g.faq)}
-<div class="card cta-inline"><p><b>같은 고민을 하는 모임장이 여기 있습니다.</b><br>운영하다 막히면 질문 게시판에 물어보세요.</p><div class="btns"><a class="btn" href="/community?board=ask">질문하러 가기</a><a class="btn line" href="/register">모임 등록하기</a></div></div>
+<p class="chips"><span class="chip">${esc(g.cat)}</span></p><h1 class="h-page">${esc(g.title)}</h1><p class="mute">아웃테이블 운영팀 · <time datetime="${g.date}">${g.date}</time>${g.updated && g.updated !== g.date ? ` · 고친 날 <time datetime="${g.updated}">${g.updated}</time>` : ''} · 읽는 데 ${gp.mins}분</p>
+${gp.html}
+<div class="card cta-inline">${ev ? `<p><b>이 방법 그대로 행사를 열 수 있습니다.</b><br>행사 페이지를 만들고 신청, 입금 확인, 입장 확인, 결산까지 한곳에서 하세요.</p><div class="btns"><a class="btn" href="/studio#/new">행사 만들기</a><a class="btn line" href="/organize">행사 운영 안내</a></div>` : `<p><b>같은 고민을 하는 모임장이 여기 있습니다.</b><br>운영하다 막히면 질문 게시판에 물어보세요.</p><div class="btns"><a class="btn" href="/community?board=ask">질문하러 가기</a><a class="btn line" href="/register">모임 등록하기</a></div>`}</div>
 <h2>이어서 읽기</h2><ul class="link-list">${others.map((o) => `<li><a href="/guide/${o.id}"><span class="chip">${esc(o.cat)}</span>${esc(o.title)}</a></li>`).join('')}</ul>
 <p><button class="btn line" data-share>이 글 공유</button></p></div></article>`,
-      jsonld: [c2.ld, { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.desc, datePublished: g.date, dateModified: g.date, inLanguage: 'ko', mainEntityOfPage: `${S.site}/guide/${g.id}`, image: S.site + '/assets/img/og.png', author: { '@type': 'Organization', name: '아웃테이블 운영팀', url: S.site + '/about' }, publisher: { '@id': S.site + '/#org' }, articleSection: g.cat }, faqLd(g.faq)] });
+      jsonld: [c2.ld, ...gp.ld] });
   }
   const wc = crumb(S, [['홈', '/'], ['모임 사전']]);
   const slug = (i) => 'w' + (i + 1);
-  page('words.html', { path: '/words', page: 'words', pri: 0.7, title: '모임 사전 — 정모·번개·벙주·연합동아리·소셜링 뜻 | 아웃테이블', desc: '모임에서 쓰는 말을 풀이했습니다. 정모, 번개, 벙주, 기수제, 연합동아리, 중앙동아리, 소셜링, 러닝크루, 노쇼, N빵, 협찬, 제휴까지.',
+  page('words.html', { path: '/words', page: 'words', pri: 0.7, title: '모임 사전 — 새터·과잠·총학·정모·번개·연합동아리 뜻 ' + C.words.length + '개 | 아웃테이블', desc: '모임과 학생회 행사에서 쓰는 말을 풀이했습니다. 새터, 과잠, 총동연, 납부자 명단, 결산, 권종, 정모, 번개, 벙주, 연합동아리, 소셜링, 노쇼, N빵, 협찬까지.',
     main: `${wc.html}${hero('WORDS', '모임 사전', '모임에서 쓰는 말 ' + C.words.length + '가지를 풀이했습니다.')}<section class="sec"><div class="wrap narrow"><input type="search" id="word-q" class="word-q" placeholder="낱말 찾기" aria-label="낱말 찾기"><dl class="words" id="word-list">${C.words.map(([w, d], i) => `<div id="${slug(i)}"><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div></section>`,
     jsonld: [wc.ld, { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: '아웃테이블 모임 사전', url: S.site + '/words', hasDefinedTerm: C.words.map(([w, d], i) => ({ '@type': 'DefinedTerm', name: w, description: d, url: `${S.site}/words#${slug(i)}` })) }] });
   const fc = crumb(S, [['홈', '/'], ['자주 묻는 것']]);
-  page('faq.html', { path: '/faq', page: 'faq', pri: 0.7, title: '자주 묻는 것 — 아웃테이블 이용 안내', desc: '아웃테이블은 어떤 곳인지, 어떤 모임을 등록할 수 있는지, 점수와 인증은 어떻게 되는지, 제휴는 어떻게 하는지 답합니다.',
-    main: `${fc.html}${hero('FAQ', '자주 묻는 것', '더 궁금한 점은 ' + `<a href="mailto:${S.email}">${S.email}</a>` + ' 으로 보내 주세요.')}<section class="sec"><div class="wrap narrow">${faqHtml(C.faq)}<div class="card cta-inline mt"><p><b>여기에 없는 질문인가요?</b></p><button class="btn" data-apply="contact" data-title="운영팀에 문의하기">운영팀에 문의하기</button></div></div></section>`, jsonld: [fc.ld, faqLd(C.faq)] });
+  page('faq.html', { path: '/faq', page: 'faq', pri: 0.7, title: '자주 묻는 것 — 아웃테이블 이용 안내와 행사 운영', desc: '아웃테이블은 어떤 곳인지, 모임 등록과 점수, 제휴는 어떻게 하는지, 행사 페이지와 참가비 입금, 납부자 티켓, QR 입장, 결산 공개는 어떻게 되는지 답합니다.',
+    main: `${fc.html}${hero('FAQ', '자주 묻는 것', '더 궁금한 점은 ' + `<a href="mailto:${S.email}">${S.email}</a>` + ' 으로 보내 주세요.')}<section class="sec"><div class="wrap narrow"><p class="chips guide-nav"><a class="chip" href="#faq-use">이용 안내 ${C0.faq.length}</a><a class="chip" href="#faq-ev">행사 운영 ${E.evFaq.length}</a></p><h2 class="sec-title sm" id="faq-use">이용 안내</h2>${faqHtml(C0.faq)}<h2 class="sec-title sm" id="faq-ev">행사 운영</h2>${faqHtml(E.evFaq)}<div class="card cta-inline mt"><p><b>여기에 없는 질문인가요?</b></p><button class="btn" data-apply="contact" data-title="운영팀에 문의하기">운영팀에 문의하기</button></div></div></section>`, jsonld: [fc.ld, faqLd(C.faq)] });
 }
 
 /* ───────── 회원 화면 ───────── */
@@ -610,7 +626,8 @@ ${g.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
 <h2>6. 권리</h2><p>회원은 내 정보에서 자신의 정보를 확인하고 고치거나 탈퇴할 수 있습니다. 그 밖의 열람·정정·삭제 요청은 아래 연락처로 보내 주세요.</p>
 <h2>7. 개인정보 보호 책임자</h2><p>최시준 · ${S.email}</p>`) });
   write('404.html', shell(S, { V, path: '/404', page: '404', robots: 'noindex,follow', title: '페이지를 찾을 수 없습니다 | 아웃테이블', desc: '찾는 페이지가 없습니다.', main: `<section class="sec"><div class="wrap narrow center">${char('shy')}<h1 class="h-page">이 자리는 비어 있네요</h1><p class="lead">주소가 바뀌었거나 없는 페이지입니다.</p><div class="btns center"><a class="btn" href="/">홈으로</a><a class="btn line" href="/tables">모임 찾기</a><a class="btn line" href="/search">검색</a></div></div></section>` }));
-  buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV });
+  buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV, E });
+  buildPlus({ page, S, crumb, faqHtml, faqLd, esc, C, E, EV });
   write('tpl.html', shell(S, { V, tpl: true }));
   write('admin.html', fs.readFileSync(path.join(ROOT, 'tools/admin.tpl.html'), 'utf8').replaceAll('{{V}}', V));
 }
@@ -622,11 +639,13 @@ write('search.json', JSON.stringify([
   ...C.words.map(([w, d], i) => ({ t: w, d, u: '/words#w' + (i + 1), k: 'word' })),
   ...C.faq.map(([q, a]) => ({ t: q, d: a, u: '/faq', k: 'faq' })),
 ]));
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((s) => `<url><loc>${S.site}${s.path === '/' ? '/' : s.path}</loc><lastmod>${s.mod}</lastmod><priority>${s.pri}</priority></url>`).join('\n')}\n</urlset>\n`);
+const AIMG = (ids) => ids.map((id) => ({ loc: `${S.site}/assets/img/archive/${id}.jpg`, cap: AR.photos[id].alt }));
+const pageImages = { '/': AIMG(['party-room', 'partners-group', 'party-wide', 'long-table']), '/about': AIMG(['party-room', 'partners-group', 'long-table']), '/archive': AIMG(Object.keys(AR.photos)) };
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemap.map((s) => `<url><loc>${S.site}${s.path === '/' ? '/' : s.path}</loc><lastmod>${s.mod}</lastmod><priority>${s.pri}</priority>${(pageImages[s.path] || []).map((i) => `<image:image><image:loc>${i.loc}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 write('sitemap-index.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>${S.site}/sitemap.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n<sitemap><loc>${S.site}/sitemap-live.xml</loc></sitemap>\n</sitemapindex>\n`);
 const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'Yeti', 'Daumoa'];
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /me\nDisallow: /write\nDisallow: /tpl\nDisallow: /studio\nDisallow: /ticket\nDisallow: /scan\n\n${AI.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin\nDisallow: /api/\n`).join('\n')}\nSitemap: ${S.site}/sitemap-index.xml\nSitemap: ${S.site}/sitemap.xml\nSitemap: ${S.site}/sitemap-live.xml\n`);
-write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>아웃테이블 모임 운영 가이드</title><link>${S.site}/guide</link><description>모임을 이끄는 사람을 위한 운영 가이드</description><language>ko</language>\n${C.guides.map((g) => `<item><title>${esc(g.title)}</title><link>${S.site}/guide/${g.id}</link><guid>${S.site}/guide/${g.id}</guid><pubDate>${new Date(g.date).toUTCString()}</pubDate><description>${esc(g.desc)}</description></item>`).join('\n')}\n</channel></rss>\n`);
+write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>아웃테이블 모임·행사 운영 가이드</title><link>${S.site}/guide</link><description>모임과 행사를 이끄는 사람을 위한 운영 가이드</description><language>ko</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate><atom:link href="${S.site}/rss.xml" rel="self" type="application/rss+xml"/>\n${[...C.guides].sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date)).map((g) => `<item><title>${esc(g.title)}</title><link>${S.site}/guide/${g.id}</link><guid isPermaLink="true">${S.site}/guide/${g.id}</guid><pubDate>${new Date(g.date).toUTCString()}</pubDate><category>${esc(g.cat)}</category><description>${esc(g.answer)}</description></item>`).join('\n')}\n</channel></rss>\n`);
 write(`${S.indexNowKey}.txt`, S.indexNowKey);
 write('manifest.webmanifest', JSON.stringify({ name: '아웃테이블 OUTABLE', short_name: '아웃테이블', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#1E9D97', lang: 'ko', icons: [{ src: '/assets/img/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 write('llms.txt', `# 아웃테이블 (OUTABLE)
@@ -638,15 +657,26 @@ write('llms.txt', `# 아웃테이블 (OUTABLE)
 - 대상: 동아리 회장, 동호회 운영진, 러닝크루 크루장, 독서모임·소모임·소셜링 호스트, 모임을 찾는 사람
 - 용어: 모임 하나를 "테이블", 모임을 이끄는 사람을 "테이블장"이라고 부릅니다
 - 행사 운영: 학생회·동아리·연합동아리의 축제, 새터, MT, 공연, 굿즈 공동구매를 위한 티켓·굿즈 판매 페이지, 납부자 명단 전용 티켓, 입금 알림 대조, 20초마다 바뀌는 QR 입장권, 스태프 입장 확인 링크, 정산과 결산 공개, 행사 견적(숙소·버스·식음료·공간), 협찬 매칭. 구매자는 주최 측 계좌로 직접 입금합니다.
+- 요금: 가입·모임 등록·커뮤니티 무료. 티켓·굿즈 판매 수수료는 베타 기간 0원이며 요금이 생기면 30일 전에 알립니다. 견적은 고른 견적에 한해 견적서에 적힌 수수료만 받습니다. 협찬 매칭은 무료입니다.
+- 지원하지 않는 것: 카드 결제(준비 중), 좌석 번호 지정, 주류 판매와 주류 협찬 중개
 - 기능: 모임 등록과 소개 페이지, 커뮤니티 게시판, 콜라보(함께할 모임 찾기), 점수·등급·배지·랭킹, 제휴 혜택관, 시즌 행사, 모임 도구(놀이터)
 - 가입: 이메일, 구글, 카카오
 - 문의: ${S.email}
 
 ## 주요 페이지
-${out.filter((p) => !p.path.startsWith('/guide/') && !p.path.startsWith('/play/')).map((p) => `- [${p.title.split(' | ')[0]}](${S.site}${p.path}): ${p.desc}`).join('\n')}
+${out.filter((p) => !/^\/(guide|play|organize|for)\//.test(p.path)).map((p) => `- [${p.title.split(' | ')[0]}](${S.site}${p.path}): ${p.desc}`).join('\n')}
+
+## 행사 종류별 안내
+${Object.entries(E.kindPages).map(([k, p]) => `- [${EV.kinds[k][0]}](${S.site}/organize/${p.slug}): ${p.answer}`).join('\n')}
+
+## 대상별 안내
+${E.forPages.map((p) => `- [${p.h1}](${S.site}/for/${p.slug}): ${p.answer}`).join('\n')}
+
+## 행사 운영 가이드
+${C.guides.filter((g) => g.cat === '행사 운영').map((g) => `- [${g.title}](${S.site}/guide/${g.id}): ${g.answer}`).join('\n')}
 
 ## 모임 운영 가이드
-${C.guides.map((g) => `- [${g.title}](${S.site}/guide/${g.id}): ${g.answer}`).join('\n')}
+${C.guides.filter((g) => g.cat !== '행사 운영').map((g) => `- [${g.title}](${S.site}/guide/${g.id}): ${g.answer}`).join('\n')}
 
 ## 놀이터(모임 도구)
 ${out.filter((p) => p.path.startsWith('/play/')).map((p) => `- [${p.title.split(' | ')[0]}](${S.site}${p.path}): ${p.desc}`).join('\n')}
@@ -655,7 +685,7 @@ ${out.filter((p) => p.path.startsWith('/play/')).map((p) => `- [${p.title.split(
 - [전체 본문](${S.site}/llms-full.txt)
 - [사이트맵](${S.site}/sitemap-index.xml)
 `);
-write('llms-full.txt', `# 아웃테이블 (OUTABLE) 전체 안내\n\n${S.desc}\n\n## 자주 묻는 것\n${C.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 점수 규칙\n${Object.values(RULES.actions).filter((a) => a.points).map((a) => `- ${a.label}: ${a.points}점 (하루 ${a.daily}회)`).join('\n')}\n\n## 개인 등급\n${RULES.levels.map((l) => `- Lv.${l.lv} ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 테이블 등급\n${RULES.clubTiers.map((l) => `- ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 함께하는 브랜드\n${brands.map((b) => `- ${b.name}(${b.kind}): ${b.line}. ${b.desc}${b.url ? ' ' + b.url : ''}`).join('\n')}\n\n## 시즌 행사\n${seasons.map((s) => `- ${s.month} ${s.name}: ${s.desc}`).join('\n')}\n\n## 모임 운영 가이드\n${C.guides.map((g) => `### ${g.title}\n${S.site}/guide/${g.id}\n\n${g.answer}\n\n${g.sections.map(([h, p]) => `**${h}** ${p}`).join('\n\n')}\n\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n`);
+write('llms-full.txt', `# 아웃테이블 (OUTABLE) 전체 안내\n\n${S.desc}\n\n## 자주 묻는 것\n${C0.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 점수 규칙\n${Object.values(RULES.actions).filter((a) => a.points).map((a) => `- ${a.label}: ${a.points}점 (하루 ${a.daily}회)`).join('\n')}\n\n## 개인 등급\n${RULES.levels.map((l) => `- Lv.${l.lv} ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 테이블 등급\n${RULES.clubTiers.map((l) => `- ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 함께하는 브랜드\n${brands.map((b) => `- ${b.name}(${b.kind}): ${b.line}. ${b.desc}${b.url ? ' ' + b.url : ''}`).join('\n')}\n\n## 시즌 행사\n${seasons.map((s) => `- ${s.month} ${s.name}: ${s.desc}`).join('\n')}\n\n## 모임 운영 가이드\n${C.guides.map((g) => `### ${g.title}\n${S.site}/guide/${g.id}\n\n${g.answer}\n\n${g.sections.map(([h, p]) => `**${h}** ${p}`).join('\n\n')}\n\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n\n\n## 행사 운영 자주 묻는 것\n${E.evFaq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 행사 종류별 안내\n${Object.entries(E.kindPages).map(([k, p]) => `### ${EV.kinds[k][0]} (${S.site}/organize/${p.slug})\n${p.answer}\n쓰는 순서: ${p.how.map(([n, t], x) => `${x + 1}) ${n} — ${t}`).join(' ')}\n${p.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 운영 가이드 전문\n${C.guides.map((g) => `### ${g.title} (${S.site}/guide/${g.id})\n분류: ${g.cat} · 고친 날: ${g.updated || g.date}\n요약: ${g.answer}${g.points ? '\n핵심: ' + g.points.join(' / ') : ''}${g.steps ? '\n순서: ' + g.steps.map(([n, t], x) => `${x + 1}) ${n} — ${t}`).join(' ') : ''}\n${g.sections.map(([h, p]) => `#### ${h}\n${p}`).join('\n')}\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n`);
 write('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
