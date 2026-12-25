@@ -322,6 +322,22 @@
 
   if (P[page]) Promise.resolve().then(P[page]).catch((e) => console.error(e));
 
+  /* ── 사진 크게 보기, 화면에 들어온 영상만 재생 ── */
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-zoom]'); if (!f) return;
+    const img = $('img', f), cap = $('figcaption', f);
+    let box = $('#zoom');
+    if (!box) { box = document.createElement('div'); box.id = 'zoom'; box.className = 'zoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.innerHTML = '<button class="zoom-x" aria-label="닫기">×</button><figure><img alt=""><figcaption></figcaption></figure>'; document.body.appendChild(box); box.addEventListener('click', (ev) => { if (ev.target === box || ev.target.closest('.zoom-x')) box.hidden = true; }); }
+    $('img', box).src = f.dataset.zoom; $('img', box).alt = img ? img.alt : ''; $('figcaption', box).textContent = cap ? cap.textContent : ''; box.hidden = false; $('.zoom-x', box).focus();
+    event('zoom', f.dataset.zoom.split('/').pop());
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const z = $('#zoom'); if (z) z.hidden = true; } });
+  const vids = $$('video[data-autoplay]');
+  if (vids.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) x.target.play().catch(() => {}); else x.target.pause(); }), { threshold: 0.4 });
+    vids.forEach((v) => io.observe(v));
+  } else vids.forEach((v) => (v.controls = true));
+
   /* ── 행사 운영 화면은 ev.js 가 맡습니다 ── */
   window.OTK = { $, $$, esc, num, ago, qs, store, api, toast, modal, closeModal, reward, event, formData, busy, meReady, me: () => ME };
   if (['event', 'events', 'ticket', 'studio', 'scan', 'quote', 'sponsor', 'report', 'organize'].includes(page)) {

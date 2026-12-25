@@ -14,6 +14,7 @@ const RULES = read('data/rules.json');
 const { brands } = read('data/brands.json');
 const { seasons } = read('data/seasons.json');
 const EV = read('data/ev.json');
+const AR = read('data/archive.json');
 const V = Date.now().toString(36);
 const TODAY = new Date().toISOString().slice(0, 10);
 const out = [];
@@ -39,25 +40,59 @@ const ORG = {
 const catChips = (base) => Object.entries(C.cats).map(([k, [n, e]]) => `<a class="cat-chip" href="${base}?cat=${k}"><span>${e}</span>${n}</a>`).join('');
 const char = (n, alt = '') => `<img class="char" src="/assets/img/char-${n}.png" alt="${alt}" loading="lazy">`;
 
+const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700px) 100vw, 560px', zoom = true } = {}) => {
+  const p = AR.photos[id]; const small = p.w > 960;
+  return `<figure class="ph ${cls}"${zoom ? ` data-zoom="/assets/img/archive/${id}.jpg"` : ''}><img src="/assets/img/archive/${id}${small ? '-800' : ''}.jpg"${small ? ` srcset="/assets/img/archive/${id}-800.jpg 800w, /assets/img/archive/${id}.jpg 1600w" sizes="${sizes}"` : ''} width="${p.w}" height="${p.h}" alt="${esc(p.alt)}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>${cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`;
+};
+
 /* ───────── 홈 ───────── */
 {
   const homeFaq = C.faq.slice(0, 6);
   const main = `
-<section class="hero">
+<section class="hero hero-photo">
   <div class="wrap hero-in">
     <div class="hero-text">
-      <p class="kicker">동아리 · 동호회 · 크루 · 소모임 · 소셜링</p>
+      <p class="kicker">SINCE 2014 · 책상 밖, 같은 테이블로</p>
       <h1>모임장이 모이는<br><em>테이블</em>, 아웃테이블</h1>
-      <p class="lead">모임을 이끄는 사람들이 한 테이블에 모였습니다. 우리 모임을 알리고, 다른 모임과 일을 벌이고, 모임에 필요한 혜택을 찾으세요. 활동할수록 점수와 등급이 오릅니다.</p>
-      <div class="btns"><a class="btn lg" href="/register" data-cta="hero_register">우리 모임 등록하기</a><a class="btn lg line" href="/tables" data-cta="hero_tables">모임 둘러보기</a></div>
+      <p class="lead">2014년, 대학생 연합동아리들이 장소와 후원, 홍보를 함께 풀어 보려고 한 테이블에 앉았습니다. 지금은 동아리와 동호회, 크루, 학생회까지 모임을 이끄는 사람 누구나 앉을 수 있습니다.</p>
+      <div class="btns"><a class="btn lg" href="/register" data-cta="hero_register">우리 모임 등록하기</a><a class="btn lg line" href="/organize" data-cta="hero_organize">행사 운영 알아보기</a></div>
       <p class="hero-note" id="founding-note">처음 100곳에는 <b>파운딩 테이블</b> 배지를 드립니다.</p>
     </div>
-    <div class="hero-art"><img src="/assets/img/logo-full.png" width="354" height="260" alt="아웃테이블 로고: 지구와 로켓, 동아리 대외활동의 모든 것"></div>
+    <div class="hero-photos">
+      ${photo('party-room', { cls: 'hp-a', lazy: false, sizes: '(max-width:900px) 100vw, 520px' })}
+      ${photo('partners-group', { cls: 'hp-b', lazy: false, cap: false, sizes: '260px' })}
+      <img class="hp-emblem" src="/assets/img/emblem.png" width="96" height="96" alt="">
+    </div>
   </div>
   <div class="wrap"><ul class="counters" id="counters" aria-label="아웃테이블 현황">
     <li><b data-n="clubs">–</b><span>등록 테이블</span></li><li><b data-n="verified">–</b><span>인증 테이블</span></li><li><b data-n="members">–</b><span>회원</span></li><li><b data-n="posts">–</b><span>이야기</span></li>
   </ul></div>
 </section>
+
+<section class="sec"><div class="wrap">
+  <div class="three-head">
+    <div><p class="kicker">WHY</p><h2 class="sec-title">장소, 후원, 홍보.<br>십 년 전에도 같은 고민이었습니다</h2>
+      <p>2016년 문화기획자 파티 포스터는 아웃테이블을 이렇게 소개했습니다. "동아리를 운영하며 가장 어려운 장소, 후원, 홍보를 해결하기 위해 만들어진 모임." 다시 여는 아웃테이블도 이 세 가지에서 시작합니다.</p></div>
+    <figure class="ph poster" data-zoom="/assets/img/archive/poster-party3.jpg"><img src="/assets/img/archive/poster-party3.jpg" width="1000" height="649" alt="제3회 대학생 문화기획자 네트워킹 파티 포스터의 제목 부분" loading="lazy" decoding="async"><figcaption>2016.04 · 제3회 문화기획자 파티 포스터</figcaption></figure>
+  </div>
+  <div class="grid3 three">
+    <div class="card"><span class="three-n">01</span><h3>장소</h3><p>정기 모임과 뒤풀이는 제휴 공간에서, MT와 새터의 숙소·버스는 한 번의 요청으로 비교 견적을 받습니다.</p><p class="three-links"><a href="/benefits">혜택관 →</a><a href="/quote">행사 견적 →</a></p></div>
+    <div class="card"><span class="three-n">02</span><h3>후원</h3><p>우리 행사가 줄 수 있는 것을 카드 한 장으로 올리면 브랜드가 먼저 제안합니다. 지난 행사의 실제 입장 숫자가 함께 붙습니다.</p><p class="three-links"><a href="/sponsor">협찬 매칭 →</a><a href="/partner">제휴 문의 →</a></p></div>
+    <div class="card"><span class="three-n">03</span><h3>홍보</h3><p>모임마다 소개 페이지가 생기고 검색과 랭킹에 나옵니다. 행사는 링크 하나로 신청과 입금 확인까지 받습니다.</p><p class="three-links"><a href="/tables">모임 찾기 →</a><a href="/events">행사 →</a></p></div>
+  </div>
+</div></section>
+
+<section class="sec tint then"><div class="wrap">
+  <div class="sec-head"><div><p class="kicker">2015</p><h2 class="sec-title">그때의 테이블</h2></div><a href="/archive">사진첩 보기 →</a></div>
+  <p class="then-lead">동아리 대표들이 저녁을 먹으며 고민을 나누고, 처음 만난 동아리끼리 함께할 일을 찾던 자리입니다.</p>
+  <div class="mosaic">
+    ${photo('party-wide', { cls: 'm-a', sizes: '(max-width:700px) 100vw, 720px' })}
+    ${photo('long-table', { cls: 'm-b', sizes: '(max-width:700px) 100vw, 360px' })}
+    ${photo('party-talk', { cls: 'm-c', sizes: '(max-width:700px) 100vw, 360px' })}
+    ${photo('mat-round', { cls: 'm-d', sizes: '(max-width:700px) 100vw, 360px' })}
+    ${photo('party-tables', { cls: 'm-e', sizes: '(max-width:700px) 100vw, 360px' })}
+  </div>
+</div></section>
 
 <section class="sec"><div class="wrap">
   <h2 class="sec-title">아웃테이블에서 하는 일</h2>
@@ -105,11 +140,20 @@ const char = (n, alt = '') => `<img class="char" src="/assets/img/char-${n}.png"
   <div>
     <p class="kicker">SINCE 2014</p>
     <h2 class="sec-title">스물다섯 개의 동아리가<br>한 테이블에 앉았던 날부터</h2>
-    <p>아웃테이블은 2014년, 서울과 수도권의 대학생 연합동아리들이 서로 돕자고 만든 네트워크였습니다. 연합 소개집을 만들고, 문화기획자 파티를 열고, 벚꽃 아래에서 함께 놀았습니다.</p>
-    <p>십 년이 지나 모임은 더 많아지고 다양해졌습니다. 이번에는 대학 밖의 모임까지 같은 테이블에 초대합니다.</p>
+    <p>아웃테이블은 2014년 겨울, 서울과 수도권의 대학생 연합동아리들이 서로 돕자고 만든 네트워크였습니다. 연합 웹진을 내고, 문화기획자 파티를 열고, 벚꽃 아래에서 함께 놀았습니다.</p>
+    <ol class="timeline compact">${[AR.timeline[1], AR.timeline[3], AR.timeline[4], AR.timeline[7], AR.timeline[8], AR.timeline[9]].map(([d, t]) => `<li><time>${d}</time><span>${esc(t)}</span></li>`).join('')}</ol>
     <a class="btn line" href="/about">아웃테이블 이야기 읽기</a>
   </div>
-  <div class="story-art">${char('duo-cheer', '손을 들고 반기는 두 사람')}${char('duo-heart', '테이블을 함께 든 두 사람')}</div>
+  <div>
+    <div class="card names">
+      <h3>2015년 포스터에 적힌 이름들</h3>
+      <p class="name-wall">${AR.clubs2015.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+      <h3>2016년에 더해진 이름들</h3>
+      <p class="name-wall">${AR.clubs2016.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+      <p class="mute small">당시 행사 포스터에 실린 참여 단체입니다. 지금의 활동 여부나 현재 아웃테이블과의 관계를 뜻하지 않습니다.</p>
+    </div>
+    <div class="ob-box">${char('duo-cheer', '손을 들고 반기는 두 사람')}<div><b>그때 함께했던 분을 찾습니다</b><p>지금도 활동하는 동아리라면 OB 테이블로 먼저 모십니다.</p><a class="btn sm" href="/partner" data-cta="home_ob">연락하기</a></div></div>
+  </div>
 </div></section>
 
 <section class="sec tint"><div class="wrap">
@@ -128,30 +172,73 @@ const char = (n, alt = '') => `<img class="char" src="/assets/img/char-${n}.png"
   page('index.html', {
     path: '/', page: 'home', pri: 1.0,
     title: '아웃테이블 OUTABLE — 모임장이 모이는 테이블 | 동아리·동호회·크루 커뮤니티',
+    image: '/assets/img/archive/party-room.jpg',
     desc: S.desc,
     main,
     jsonld: [ORG, { '@context': 'https://schema.org', '@type': 'WebSite', '@id': S.site + '/#site', url: S.site, name: '아웃테이블', alternateName: 'OUTABLE', inLanguage: 'ko', publisher: { '@id': S.site + '/#org' }, potentialAction: { '@type': 'SearchAction', target: S.site + '/search?q={q}', 'query-input': 'required name=q' } }, faqLd(homeFaq)],
   });
 }
 
+/* ───────── 사진첩 ───────── */
+{
+  const cr = crumb(S, [['홈', '/'], ['아웃테이블 이야기', '/about'], ['사진첩']]);
+  const g = (ids, cls = '') => `<div class="gal ${cls}">${ids.map((id) => photo(id, { sizes: '(max-width:700px) 100vw, 540px' })).join('')}</div>`;
+  const main = `${cr.html}
+${hero('ARCHIVE', '사진첩', '2014년부터 2016년까지, 아웃테이블이 테이블을 폈던 날들의 기록입니다.', '<a class="btn line" href="/about">아웃테이블 이야기</a>')}
+<section class="sec"><div class="wrap">
+  <div class="arc-head"><time>2015.01.11</time><div><h2>전체모임</h2><p>합류한 동아리의 대표들이 한자리에 모여 한 해에 함께할 일을 정했습니다. 회의가 끝나고는 같은 테이블에서 저녁을 먹었습니다.</p></div></div>
+  ${g(['partners-group', 'long-table'], 'g2')}
+</div></section>
+<section class="sec tint"><div class="wrap">
+  <div class="arc-head"><time>2015.02.27</time><div><h2>제1회 문화기획자 파티</h2><p>팀플레이스에서 열었습니다. 운영진 소개, 함께하고 싶은 활동, 1분 스피치, 네트워킹 순서였고 참여 단체에는 파트너 증서를 전했습니다. 테이블마다 서로 다른 동아리가 섞여 앉았습니다.</p></div></div>
+  ${g(['party-room', 'party-wide', 'party-tables', 'party-talk'], 'g2')}
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="arc-head"><time>2015</time><div><h2>맛 vs 맛</h2><p>맛집 동아리 둘이 같은 식당에 마주 앉아 맛으로 겨룬 교류전입니다. 토요일과 일요일 이틀에 걸쳐 열렸습니다.</p></div></div>
+  <div class="gal g2">
+    ${photo('mat-round', { sizes: '(max-width:700px) 100vw, 540px' })}
+    <figure class="ph vid"><video muted loop playsinline preload="none" poster="/assets/video/mat-vs-mat-2015.jpg" data-autoplay width="720" height="404" aria-label="식당의 둥근 테이블에 둘러앉아 이야기하는 사람들을 찍은 짧은 영상"><source src="/assets/video/mat-vs-mat-2015.mp4" type="video/mp4"></video><figcaption>2015 · 맛 vs 맛 토요일, 11초 영상(소리 없음)</figcaption></figure>
+  </div>
+</div></section>
+<section class="sec tint"><div class="wrap">
+  <div class="arc-head"><time>2015.06 · 2016.04</time><div><h2>포스터</h2><p>2015년 6월에는 행사를 직접 기획할 문화기획단을 모집했고, 2016년 4월 1일에는 홍대 소셜팩토리에서 세 번째 문화기획자 파티를 열었습니다.</p></div></div>
+  <div class="gal g2">
+    <figure class="ph poster" data-zoom="/assets/img/archive/poster-planner.jpg"><img src="/assets/img/archive/poster-planner.jpg" width="1000" height="643" alt="문화기획단 모집 포스터의 제목 부분. 지구와 로켓 그림이 글자에 들어가 있다" loading="lazy" decoding="async"><figcaption>2015.06 · 문화기획단 모집 포스터</figcaption></figure>
+    <figure class="ph poster" data-zoom="/assets/img/archive/poster-party3.jpg"><img src="/assets/img/archive/poster-party3.jpg" width="1000" height="649" alt="제3회 대학생 문화기획자 네트워킹 파티 포스터의 제목 부분" loading="lazy" decoding="async"><figcaption>2016.04 · 제3회 문화기획자 파티 포스터</figcaption></figure>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="arc-head"><time>2014.04.05</time><div><h2>참여 단체의 순간</h2><p>아웃테이블에 함께한 단체들은 저마다 자기 행사를 열고 있었습니다. 여대생 페스티벌 시즌3의 강연 장면입니다.</p></div></div>
+  ${g(['festival-talk'], 'g1')}
+</div></section>
+<section class="sec tint"><div class="wrap narrow prose">
+  <h2>함께했던 이름들</h2>
+  <p class="name-wall">${[...AR.clubs2015, ...AR.clubs2016].map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+  <p class="mute small">2015년과 2016년 행사 포스터에 실린 참여 단체입니다. 지금의 활동 여부나 현재 아웃테이블과의 관계를 뜻하지 않습니다.</p>
+  <div class="note-box"><b>사진에 대해</b><br>모두 당시 아웃테이블 행사에서 찍은 기록 사진입니다. 사진 속 본인이 원하지 않으면 <a href="mailto:${S.email}?subject=${encodeURIComponent('사진 내림 요청')}">${S.email}</a>으로 알려 주세요. 확인하는 대로 내리겠습니다. 그때 찍은 사진이나 영상을 갖고 계신 분의 연락도 기다립니다.</div>
+  <div class="btns"><a class="btn" href="/register">모임 등록하기</a><a class="btn line" href="/organize">행사 운영 알아보기</a></div>
+</div></section>`;
+  page('archive.html', { path: '/archive', page: 'archive', pri: 0.6, title: '사진첩 — 2014~2016 아웃테이블의 기록 | 아웃테이블', desc: '2015년 전체모임, 제1회 문화기획자 파티, 맛 vs 맛, 문화기획단 포스터까지. 대학생 연합동아리 네트워크 아웃테이블이 테이블을 폈던 날들의 사진과 영상.', image: '/assets/img/archive/party-wide.jpg', main,
+    jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'ImageGallery', name: '아웃테이블 사진첩', url: S.site + '/archive', about: { '@id': S.site + '/#org' }, image: Object.keys(AR.photos).map((id) => ({ '@type': 'ImageObject', contentUrl: `${S.site}/assets/img/archive/${id}.jpg`, caption: AR.photos[id].cap })) }] });
+}
+
 /* ───────── 이야기 ───────── */
 {
   const cr = crumb(S, [['홈', '/'], ['아웃테이블 이야기']]);
-  const history = [
-    ['2014.03', '대외활동 정보를 나누는 온라인 카페로 시작'], ['2014.12', '대학생 연합동아리 네트워크 "아웃테이블" 출범 준비. 첫 설명회에 스무 곳이 넘는 동아리가 참석'],
-    ['2015.01', '국회 의정대상 청년문화부문 선정(당시 소개서 연혁 기준)'], ['2015.02', '제1회 문화기획자 네트워킹 파티. 연합 대외활동 소개집 발행'],
-    ['2015.04', '봄 연합 행사 "벚꽃 Anding". 미니게임 열네 가지와 네트워킹'], ['2015', '맛집 동아리 교류전 "맛 vs 맛", 연합 웹진 발행, 문화기획단 모집'],
-    ['2015.08', '한국교육문화재단과 업무 협약'], ['2016.04', '제3회 문화기획자 네트워킹 파티(홍대)'], ['2016.07', '공간 호스트 열 곳과 동아리를 잇는 공간 매칭 진행'],
-    ['2026.12', '모임장 커뮤니티로 다시 문을 엶'],
-  ];
+  const history = AR.timeline;
   const main = `${cr.html}
 ${hero('ABOUT', '책상 밖으로 나와<br>같은 테이블에 앉는 일', '아웃테이블(OUTABLE)이라는 이름에는 두 가지 뜻이 있습니다.')}
 <section class="sec"><div class="wrap narrow prose">
   <div class="name-cards"><div class="card"><p class="wordmark sm">OUT + TABLE</p><p>책상 밖으로 나온 모임들이 한 테이블에 모인다는 뜻.</p></div><div class="card"><p class="wordmark sm">OUT + ABLE</p><p>밖에서 할 수 있는 모든 것을 함께 해 본다는 뜻.</p></div></div>
   <h2>2014년, 연합동아리들이 만든 테이블</h2>
+  ${photo('party-room', { cls: 'wide', sizes: '(max-width:820px) 100vw, 780px' })}
   <p>동아리를 운영해 본 사람은 압니다. 장소 구하는 일, 사람 모으는 일, 후원 받는 일이 매번 처음부터 다시라는 것을. 2014년 겨울, 서울과 수도권의 대학생 연합동아리 대표들이 모여 그 일을 같이 해 보기로 했습니다. 학술, 문화, 봉사, 교류, 맛집, 여행까지 분야가 다른 스물다섯 개 안팎의 동아리가 함께했습니다.</p>
-  <p>함께 한 일은 단순했습니다. 서로의 모집 공고를 나눠 실었고, 연합 소개집과 웹진을 만들었고, 회장들이 저녁을 먹으며 고민을 털어놓는 파티를 열었습니다. 봄에는 벚꽃 아래에서 게임을 했고, 맛집 동아리 둘이 맛으로 겨뤘습니다. 2016년에는 공간 운영자들과 동아리를 이어 모임 장소를 구했습니다.</p>
-  <figure class="about-fig">${char('duo-table', '테이블을 사이에 둔 두 사람')}<figcaption>2015년 아웃테이블 소개서에 실렸던 캐릭터</figcaption></figure>
+  <p>함께 한 일은 단순했습니다. 서로의 모집 공고를 나눠 실었고, 웹진을 만들었고, 회장들이 저녁을 먹으며 고민을 털어놓는 파티를 열었습니다. 봄에는 벚꽃 아래에서 게임을 했고, 맛집 동아리 둘이 맛으로 겨뤘습니다. 2016년에는 공간 운영자들과 동아리를 이어 모임 장소를 구했습니다.</p>
+  <div class="ph-pair">${photo('partners-group', { sizes: '(max-width:700px) 100vw, 380px' })}${photo('long-table', { sizes: '(max-width:700px) 100vw, 380px' })}</div>
+  <h2>세 낱말: PLAY, CREATION, COWORKER</h2>
+  <p>2015년 포스터 아래에는 늘 낱말 세 개가 있었습니다. 지금 사이트 곳곳에 있는 두 사람 캐릭터도 그때 그린 것입니다.</p>
+  <div class="word3"><div class="card"><span class="play-tri" aria-hidden="true"></span><h3>PLAY</h3><p>좋아하는 일을 하는 사람들의 모임. 내 생각이 실제 행사가 되는 경험.</p></div><div class="card">${char('duo-heart', '하트를 함께 든 두 사람 캐릭터')}<h3>CREATION</h3><p>모임과 모임이 만나 새로운 행사와 축제를 만듭니다.</p></div><div class="card">${char('duo-table', '테이블을 함께 든 두 사람 캐릭터')}<h3>COWORKER</h3><p>여러 모임이 함께 활동하고 콘텐츠를 만듭니다.</p></div></div>
+  <p class="center"><a class="btn line" href="/archive">그때 사진 더 보기</a></p>
   <h2>다시 여는 이유</h2>
   <p>그 뒤로 십 년이 지났습니다. 러닝크루와 독서모임, 소셜링처럼 모임의 모양은 훨씬 다양해졌고, 모임을 찾는 사람도 늘었습니다. 그런데 모임을 이끄는 사람이 겪는 일은 그때와 크게 다르지 않습니다. 장소비와 간식비는 여전히 회비와 운영자 주머니에서 나가고, 함께할 다른 모임이나 기업을 만날 길은 좁습니다.</p>
   <p>그래서 같은 이름으로 다시 테이블을 폅니다. 이번에는 대학 동아리만이 아니라 모임을 이끄는 사람이라면 누구나 앉을 수 있습니다.</p>
@@ -165,10 +252,11 @@ ${hero('ABOUT', '책상 밖으로 나와<br>같은 테이블에 앉는 일', '�
   <h2>지나온 길</h2>
   <ol class="timeline">${history.map(([d, t]) => `<li><time>${d}</time><span>${esc(t)}</span></li>`).join('')}</ol>
   <h2>만든 사람</h2>
+  <figure class="founder"><img src="/assets/img/archive/founder-2015.jpg" width="900" height="969" alt="OUTABLE 로고가 인쇄된 종이를 들고 있는 최시준" loading="lazy" decoding="async"><figcaption>2015.02.27 · 제1회 문화기획자 파티에서</figcaption></figure>
   <p>2014년에 아웃테이블을 기획한 최시준이 다시 엽니다. 이후 십 년 넘게 공간을 기획하고 운영하는 일을 해 왔고, 쏘플파티룸과 플레이션, Core Mood 같은 브랜드를 만들었습니다. 모임이 머물 자리와 모임이 만날 사람을 함께 고민합니다.</p>
   <div class="btns"><a class="btn" href="/register">모임 등록하기</a><a class="btn line" href="/partner">제휴·협업 문의</a></div>
 </div></section>`;
-  page('about.html', { path: '/about', page: 'about', pri: 0.8, title: '아웃테이블 이야기 — 2014년 연합동아리 네트워크에서 모임장 커뮤니티로', desc: '아웃테이블(OUTABLE)은 2014년 대학생 연합동아리 스물다섯 곳이 모여 시작한 네트워크입니다. 이름의 뜻, 지나온 길, 다시 여는 이유를 소개합니다.', main, jsonld: [ORG, cr.ld, { '@context': 'https://schema.org', '@type': 'AboutPage', name: '아웃테이블 이야기', url: S.site + '/about', about: { '@id': S.site + '/#org' } }] });
+  page('about.html', { path: '/about', page: 'about', pri: 0.8, title: '아웃테이블 이야기 — 2014년 연합동아리 네트워크에서 모임장 커뮤니티로', desc: '아웃테이블(OUTABLE)은 2014년 대학생 연합동아리 스물다섯 곳이 모여 시작한 네트워크입니다. 이름의 뜻, 지나온 길, 다시 여는 이유를 소개합니다.', image: '/assets/img/archive/party-room.jpg', main, jsonld: [ORG, cr.ld, { '@context': 'https://schema.org', '@type': 'AboutPage', name: '아웃테이블 이야기', url: S.site + '/about', about: { '@id': S.site + '/#org' } }] });
 }
 
 /* ───────── 모임 찾기 / 등록 ───────── */
