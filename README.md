@@ -4,7 +4,7 @@
 2014~2016년 대학생 연합동아리 네트워크였던 아웃테이블을, 동아리·동호회·크루·소모임·소셜링을 이끄는 사람들의 커뮤니티로 다시 엽니다.
 
 - 저장소: https://github.com/naadaa87/outable
-- 사이트: https://outable.pages.dev (도메인을 연결하면 `data/site.json` 의 `site` 를 바꾸고 빌드)
+- 사이트: https://outable.life (www 와 outable.pages.dev 는 Cloudflare Bulk Redirects 로 301 이동)
 - 관리자: `/admin` (환경 변수 `ADMIN_KEY` 로 들어갑니다)
 
 아웃테이블은 두 가지를 합니다. 하나는 모임장 커뮤니티(모임 등록, 게시판, 콜라보, 랭킹, 혜택관)이고, 다른 하나는 학생회·동아리·연합동아리를 위한 **행사 운영**(티켓·굿즈 판매, 입금 대조, QR 입장 확인, 정산·결산 공개, 행사 견적, 협찬 매칭)입니다. 커뮤니티는 무료이고, 행사 운영은 베타 기간 판매 수수료 0원입니다. 구매자는 주최 측 계좌로 바로 입금하며 아웃테이블은 돈을 거쳐 보내지 않습니다.
@@ -155,3 +155,11 @@ wrangler pages dev --binding ADMIN_KEY=test
 - 글을 더하거나 고친 뒤에는 `node tools/build.mjs` → 커밋·푸시. 배포 뒤 관리자 화면의 IndexNow 버튼을 누르면 네이버·빙에 바뀐 주소를 알립니다.
 - 사이트 전체에서 **행사 날짜는 적지 않습니다**(사진 설명, 사진첩, 시즌 행사). 연혁은 연도까지만 적습니다.
 - 검색 등록에 필요한 값: `data/site.json` 의 `verify.google`, `verify.naver`, `verify.bing` 에 각 검색 도구가 주는 확인 값을 넣고 빌드합니다.
+
+## 12. 양식 자료실·검색 노출 구조
+- 양식은 `data/content-forms.mjs`(12종), 기존 가이드 보강분은 `data/content-more.mjs`. 고친 뒤 `node tools/build.mjs`.
+- `/forms/<id>` 마다 복사·텍스트 받기·인쇄 버튼, `.md`(AI용)와 `.txt` 가 함께 만들어집니다.
+- 공유 이미지는 `python3 tools/og.py <Pretendard otf 폴더>` 로 새 페이지 것만 그린 뒤 다시 빌드합니다. 제목을 바꿨다면 `--all`.
+- 사이트맵의 고친 날은 본문이 실제로 바뀐 페이지만 바뀝니다(`data/lastmod.json`, 손대지 마세요).
+- 검색 로봇·AI 로봇 규칙은 `tools/build.mjs` 의 SEARCH·AI 목록. 다음 웹마스터 확인 줄은 `data/site.json` 의 `verify.daum` 에 넣으면 robots.txt 맨 위에 들어갑니다.
+- `/all` 전체 페이지, `/editorial` 콘텐츠 원칙.

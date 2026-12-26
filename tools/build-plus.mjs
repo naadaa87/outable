@@ -16,7 +16,7 @@ ${g.table ? `<h2 id="tbl">${esc(g.table.cap)}</h2><div class="table-wrap"><table
 ${g.links ? `<div class="card rel"><b>바로 써 보기</b><ul class="link-list">${g.links.map(([l, h]) => `<li><a href="${h}">${esc(l)} →</a></li>`).join('')}</ul></div>` : ''}`;
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.desc, datePublished: g.date, dateModified: g.updated || g.date, inLanguage: 'ko',
-    mainEntityOfPage: `${S.site}/guide/${g.id}`, image: S.site + '/assets/img/og.png', wordCount: text.split(/\s+/).length, timeRequired: `PT${mins}M`, articleSection: g.cat, abstract: g.answer,
+    mainEntityOfPage: `${S.site}/guide/${g.id}`, image: S.site + `/assets/img/og/guide-${g.id}.jpg`, wordCount: text.split(/\s+/).length, timeRequired: `PT${mins}M`, articleSection: g.cat, abstract: g.answer,
     author: { '@type': 'Organization', name: '아웃테이블 운영팀', url: S.site + '/about' }, publisher: { '@id': S.site + '/#org' }, isPartOf: { '@id': S.site + '/#site' },
     speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.answer', '.points'] },
   }, faqLd(g.faq)];

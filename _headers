@@ -45,6 +45,21 @@
 /tools/*
   X-Robots-Tag: noindex
 
+/guide/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://outable.life/guide/:splat>; rel="canonical"
+
+/forms/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://outable.life/forms/:splat>; rel="canonical"
+
+/forms/*.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 

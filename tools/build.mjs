@@ -8,11 +8,19 @@ import { buildEv } from './build-ev.mjs';
 import { buildPlus, guideParts, plusTools } from './build-plus.mjs';
 import * as C0 from '../data/content.mjs';
 import * as E from '../data/content-ev.mjs';
+import { more, MORE_DATE } from '../data/content-more.mjs';
+import { forms } from '../data/content-forms.mjs';
+import { buildForms, buildMeta, guideMd } from './build-forms.mjs';
+import crypto from 'node:crypto';
 
 /* 기존 가이드에 핵심 정리·질문·관련 링크를 더하고, 행사 운영 글·낱말·질문을 합칩니다 */
 const C = {
   ...C0,
-  guides: [...C0.guides.map((g) => { const x = E.guideExtras[g.id]; return x ? { ...g, ...(x.points ? { points: x.points } : {}), ...(x.links ? { links: x.links } : {}), faq: [...g.faq, ...(x.faq || [])], updated: '2026-12-25' } : g; }), ...E.evGuides],
+  guides: [...C0.guides.map((g) => {
+    const x = E.guideExtras[g.id] || {}, m = more[g.id] || {};
+    const points = [...(x.points || []), ...(m.points || [])], links = [...(m.links || []), ...(x.links || [])];
+    return { ...g, ...(points.length ? { points } : {}), ...(links.length ? { links } : {}), ...(m.steps ? { steps: m.steps } : {}), ...(m.table ? { table: m.table } : {}), sections: [...g.sections, ...(m.sections || [])], faq: [...g.faq, ...(x.faq || []), ...(m.faq || [])], updated: more[g.id] ? MORE_DATE : g.updated };
+  }), ...E.evGuides],
   words: [...C0.words, ...E.evWords],
   faq: [...C0.faq, ...E.evFaq],
 };
@@ -26,7 +34,7 @@ const { seasons } = read('data/seasons.json');
 const EV = read('data/ev.json');
 const AR = read('data/archive.json');
 const V = Date.now().toString(36);
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); /* 한국 날짜 */
 const out = [];
 const sitemap = [];
 let count = 0;
@@ -37,15 +45,34 @@ function write(file, content) {
   fs.writeFileSync(p, content);
   count++;
 }
+/* 고친 날: 본문이 실제로 바뀐 페이지만 날짜를 바꿉니다 (data/lastmod.json) */
+const LM_FILE = 'data/lastmod.json';
+const LM = fs.existsSync(path.join(ROOT, LM_FILE)) ? read(LM_FILE) : {};
+const LM2 = {};
+const modOf = (o) => {
+  const h = crypto.createHash('sha1').update([o.title, o.desc, o.main].join('\n').replaceAll(S.site, '')).digest('hex').slice(0, 12);
+  const was = LM[o.path];
+  LM2[o.path] = was && was.h === h ? was : { h, d: TODAY };
+  return LM2[o.path].d;
+};
+/* 공유 이미지: tools/og.py 가 만든 그림이 있으면 그것을 씁니다 */
+const ogList = [];
+const ogOf = (o) => {
+  const id = o.path === '/' ? 'home' : o.path.slice(1).replaceAll('/', '-');
+  ogList.push({ id, title: o.title.split(' | ')[0].split(' — ')[0], sub: (o.title.split(' | ')[0].split(' — ')[1] || ''), sec: o.path.split('/')[1] || 'home' });
+  return fs.existsSync(path.join(ROOT, `assets/img/og/${id}.jpg`)) ? `/assets/img/og/${id}.jpg` : null;
+};
 function page(file, o) {
   const pth = o.path;
-  write(file, shell(S, { ...o, V }));
-  if (!o.robots) sitemap.push({ path: pth, pri: o.pri || 0.6, mod: o.mod || TODAY });
-  if (!o.robots) out.push({ path: pth, title: o.title, desc: o.desc });
+  if (o.robots) { write(file, shell(S, { ...o, V })); return; }
+  const mod = modOf(o);
+  write(file, shell(S, { ...o, V, mod, image: ogOf(o) || o.image }));
+  sitemap.push({ path: pth, pri: o.pri || 0.6, mod });
+  out.push({ path: pth, title: o.title, desc: o.desc });
 }
 const ORG = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': S.site + '/#org', name: '아웃테이블', alternateName: ['OUTABLE', '아웃테이블 커뮤니티'], url: S.site, logo: S.site + '/assets/img/icon-512.png',
-  description: S.desc, foundingDate: '2014', email: S.email, slogan: 'OUT + TABLE, OUT + ABLE', knowsAbout: ['모임 운영', '동아리', '동호회', '러닝크루', '독서모임', '소셜링', '연합 행사', '모임 협찬과 제휴', '학생회 행사 운영', '대학 축제 티켓', '새터·OT', 'MT', '과잠 공동구매', '행사 결산 공개'],
+  description: S.desc, foundingDate: '2014', email: S.email, slogan: 'OUT + TABLE, OUT + ABLE', publishingPrinciples: S.site + '/editorial', areaServed: 'KR', knowsAbout: ['동아리 회칙과 양식', '모임 운영', '동아리', '동호회', '러닝크루', '독서모임', '소셜링', '연합 행사', '모임 협찬과 제휴', '학생회 행사 운영', '대학 축제 티켓', '새터·OT', 'MT', '과잠 공동구매', '행사 결산 공개'],
   founder: { '@type': 'Person', name: '최시준', url: 'https://choisijun.com' }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: S.email, availableLanguage: 'Korean' },
 };
 const catChips = (base) => Object.entries(C.cats).map(([k, [n, e]]) => `<a class="cat-chip" href="${base}?cat=${k}"><span>${e}</span>${n}</a>`).join('');
@@ -171,6 +198,10 @@ const photo = (id, { cls = '', lazy = true, cap = true, sizes = '(max-width:700p
   <div class="grid3">${brands.slice(0, 6).map((b) => `<a class="card brand-card" href="/benefits#${b.id}" data-cta="home_brand_${b.id}"><span class="f-ico">${b.emoji}</span><div><p class="mute small">${esc(b.kind)}</p><h3>${esc(b.name)}</h3><p>${esc(b.line)}</p></div></a>`).join('')}</div>
   <p class="center mt"><a class="btn line" href="/partner">우리 브랜드·공간도 함께하기</a></p>
 </div></section>
+
+<section class="sec"><div class="wrap"><div class="sec-head"><h2 class="sec-title sm">복사해서 바로 쓰는 양식</h2><a href="/forms">전체 ${forms.length}종 →</a></div>
+  <p class="mute">회칙부터 결산서까지, 대괄호 안만 바꾸면 됩니다. 가입하지 않아도 받을 수 있습니다.</p>
+  <div class="form-strip">${['club-rules', 'event-plan', 'settlement', 'sponsor-proposal', 'mt-notice', 'recruit-post', 'handover', 'privacy-consent'].map((id) => forms.find((f) => f.id === id)).map((f) => `<a href="/forms/${f.id}"><span aria-hidden="true">${f.icon}</span>${esc(f.name)}</a>`).join('')}</div></div></section>
 
 <section class="sec"><div class="wrap two">
   <div><div class="sec-head"><h2 class="sec-title sm">모임 운영 가이드</h2><a href="/guide">전체 ${C.guides.length}편 →</a></div>
@@ -532,6 +563,7 @@ ${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한
   page('guide.html', { path: '/guide', page: 'guide', pri: 0.9, title: '모임·행사 운영 가이드 — 동아리·학생회·동호회 운영법 ' + C.guides.length + '편 | 아웃테이블', desc: '축제 입장권, 새터 준비, 과잠 공동구매, 입금 확인, 결산 공개, 협찬 제안부터 모임 만들기, 회비 관리, 멤버 모집, 인수인계까지. 모임과 행사를 이끄는 사람을 위한 운영 가이드.',
     main: `${cr.html}${hero('GUIDE', '모임·행사 운영 가이드', '모임을 만들고, 행사를 열고, 다음 사람에게 넘겨주기까지. 글마다 맨 위에 답을 먼저 적었습니다.')}
 <section class="sec"><div class="wrap"><p class="chips guide-nav">${catOrder.map((c) => `<a class="chip" href="#cat-${encodeURIComponent(c)}">${esc(c)} ${C.guides.filter((g) => g.cat === c).length}</a>`).join('')}</p>${catOrder.map((c) => `<h2 class="sec-title sm" id="cat-${encodeURIComponent(c)}">${esc(c)}</h2><div class="grid3">${C.guides.filter((g) => g.cat === c).map((g) => `<a class="card guide-card" href="/guide/${g.id}"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p></a>`).join('')}</div>`).join('')}
+<h2 class="sec-title sm">복사해서 쓰는 양식</h2><div class="grid3">${forms.slice(0, 6).map((f) => `<a class="card guide-card" href="/forms/${f.id}"><h3>${f.icon} ${esc(f.name)} 양식</h3><p>${esc(f.use[0])}</p></a>`).join('')}</div><p class="center"><a href="/forms">양식 ${forms.length}종 모두 보기 →</a></p>
 <h2 class="sec-title sm">함께 쓰는 도구</h2><div class="grid3"><a class="card guide-card" href="/play/budget"><h3>🧮 행사 예산·참가비 계산기</h3><p>비용을 넣으면 1인 참가비가 나옵니다.</p></a><a class="card guide-card" href="/play/checklist"><h3>✅ 행사 준비 체크리스트</h3><p>행사 종류별로 시기마다 할 일.</p></a><a class="card guide-card" href="/play/sponsor-mail"><h3>✉️ 협찬 제안 메일 만들기</h3><p>행사 정보를 넣으면 초안이 나옵니다.</p></a></div>
 <p class="center mt"><a class="btn line" href="/words">모임 사전 보기</a> <a class="btn line" href="/faq">자주 묻는 것</a> <a class="btn line" href="/community?board=knowhow">운영 노하우 게시판</a></p></div></section>`,
     jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '모임·행사 운영 가이드', url: S.site + '/guide', isPartOf: { '@id': S.site + '/#site' }, mainEntity: { '@type': 'ItemList', numberOfItems: C.guides.length, itemListElement: C.guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${S.site}/guide/${g.id}`, name: g.title })) } }] });
@@ -540,14 +572,15 @@ ${hero('SEASON', '아웃테이블 시즌', '한 해 네 번, 테이블들이 한
     const others = C.guides.filter((x) => x.id !== g.id).sort((a, b) => (a.cat === g.cat ? -1 : 0) - (b.cat === g.cat ? -1 : 0)).slice(0, 5);
     const gp = guideParts(g, { S, esc, faqHtml, faqLd });
     const ev = g.cat === '행사 운영';
-    page(`guide/${g.id}.html`, { path: `/guide/${g.id}`, page: 'article', pri: 0.8, mod: g.updated || g.date, ogType: 'article', title: `${g.title} | 아웃테이블 가이드`, desc: g.desc,
+    page(`guide/${g.id}.html`, { path: `/guide/${g.id}`, page: 'article', pri: 0.8, ogType: 'article', md: `/guide/${g.id}.md`, published: g.date, title: `${g.title} | 아웃테이블 가이드`, desc: g.desc,
       main: `${c2.html}<article class="sec"><div class="wrap narrow prose">
-<p class="chips"><span class="chip">${esc(g.cat)}</span></p><h1 class="h-page">${esc(g.title)}</h1><p class="mute">아웃테이블 운영팀 · <time datetime="${g.date}">${g.date}</time>${g.updated && g.updated !== g.date ? ` · 고친 날 <time datetime="${g.updated}">${g.updated}</time>` : ''} · 읽는 데 ${gp.mins}분</p>
+<p class="chips"><span class="chip">${esc(g.cat)}</span></p><h1 class="h-page">${esc(g.title)}</h1><p class="mute"><a href="/editorial">아웃테이블 운영팀</a> · <time datetime="${g.date}">${g.date}</time>${g.updated && g.updated !== g.date ? ` · 고친 날 <time datetime="${g.updated}">${g.updated}</time>` : ''} · 읽는 데 ${gp.mins}분</p>
 ${gp.html}
 <div class="card cta-inline">${ev ? `<p><b>이 방법 그대로 행사를 열 수 있습니다.</b><br>행사 페이지를 만들고 신청, 입금 확인, 입장 확인, 결산까지 한곳에서 하세요.</p><div class="btns"><a class="btn" href="/studio#/new">행사 만들기</a><a class="btn line" href="/organize">행사 운영 안내</a></div>` : `<p><b>같은 고민을 하는 모임장이 여기 있습니다.</b><br>운영하다 막히면 질문 게시판에 물어보세요.</p><div class="btns"><a class="btn" href="/community?board=ask">질문하러 가기</a><a class="btn line" href="/register">모임 등록하기</a></div>`}</div>
 <h2>이어서 읽기</h2><ul class="link-list">${others.map((o) => `<li><a href="/guide/${o.id}"><span class="chip">${esc(o.cat)}</span>${esc(o.title)}</a></li>`).join('')}</ul>
 <p><button class="btn line" data-share>이 글 공유</button></p></div></article>`,
       jsonld: [c2.ld, ...gp.ld] });
+    write(`guide/${g.id}.md`, guideMd(g, S));
   }
   const wc = crumb(S, [['홈', '/'], ['모임 사전']]);
   const slug = (i) => 'w' + (i + 1);
@@ -628,6 +661,8 @@ ${gp.html}
   write('404.html', shell(S, { V, path: '/404', page: '404', robots: 'noindex,follow', title: '페이지를 찾을 수 없습니다 | 아웃테이블', desc: '찾는 페이지가 없습니다.', main: `<section class="sec"><div class="wrap narrow center">${char('shy')}<h1 class="h-page">이 자리는 비어 있네요</h1><p class="lead">주소가 바뀌었거나 없는 페이지입니다.</p><div class="btns center"><a class="btn" href="/">홈으로</a><a class="btn line" href="/tables">모임 찾기</a><a class="btn line" href="/search">검색</a></div></div></section>` }));
   buildEv({ page, S, crumb, hero, faqHtml, faqLd, esc, EV, E });
   buildPlus({ page, S, crumb, faqHtml, faqLd, esc, C, E, EV });
+  buildForms({ page, write, S, crumb, hero, faqHtml, faqLd, esc, C, forms, FDATE: MORE_DATE });
+  buildMeta({ page, S, crumb, hero, esc, out });
   write('tpl.html', shell(S, { V, tpl: true }));
   write('admin.html', fs.readFileSync(path.join(ROOT, 'tools/admin.tpl.html'), 'utf8').replaceAll('{{V}}', V));
 }
@@ -643,9 +678,18 @@ const AIMG = (ids) => ids.map((id) => ({ loc: `${S.site}/assets/img/archive/${id
 const pageImages = { '/': AIMG(['party-room', 'partners-group', 'party-wide', 'long-table']), '/about': AIMG(['party-room', 'partners-group', 'long-table']), '/archive': AIMG(Object.keys(AR.photos)) };
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemap.map((s) => `<url><loc>${S.site}${s.path === '/' ? '/' : s.path}</loc><lastmod>${s.mod}</lastmod><priority>${s.pri}</priority>${(pageImages[s.path] || []).map((i) => `<image:image><image:loc>${i.loc}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 write('sitemap-index.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>${S.site}/sitemap.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n<sitemap><loc>${S.site}/sitemap-live.xml</loc></sitemap>\n</sitemapindex>\n`);
-const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'Yeti', 'Daumoa'];
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /me\nDisallow: /write\nDisallow: /tpl\nDisallow: /studio\nDisallow: /ticket\nDisallow: /scan\n\n${AI.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin\nDisallow: /api/\n`).join('\n')}\nSitemap: ${S.site}/sitemap-index.xml\nSitemap: ${S.site}/sitemap.xml\nSitemap: ${S.site}/sitemap-live.xml\n`);
-write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>아웃테이블 모임·행사 운영 가이드</title><link>${S.site}/guide</link><description>모임과 행사를 이끄는 사람을 위한 운영 가이드</description><language>ko</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate><atom:link href="${S.site}/rss.xml" rel="self" type="application/rss+xml"/>\n${[...C.guides].sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date)).map((g) => `<item><title>${esc(g.title)}</title><link>${S.site}/guide/${g.id}</link><guid isPermaLink="true">${S.site}/guide/${g.id}</guid><pubDate>${new Date(g.date).toUTCString()}</pubDate><category>${esc(g.cat)}</category><description>${esc(g.answer)}</description></item>`).join('\n')}\n</channel></rss>\n`);
+const NOPE = ['/admin', '/api/', '/me', '/write', '/tpl', '/studio', '/ticket', '/scan', '/data/', '/tools/'];
+const rule = `Allow: /\n${NOPE.map((p) => 'Disallow: ' + p).join('\n')}\n`;
+const SEARCH = ['Googlebot', 'Googlebot-Image', 'Bingbot', 'Yeti', 'Daum', 'Daumoa', 'DuckDuckBot', 'Applebot'];
+const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Meta-ExternalAgent', 'Meta-ExternalFetcher', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User', 'CCBot'];
+write('robots.txt', `${S.verify.daum ? S.verify.daum + '\n\n' : ''}# 검색 로봇\n${SEARCH.map((b) => 'User-agent: ' + b).join('\n')}\n${rule}\n# AI 검색·비서 (읽고 인용해도 됩니다)\n${AI.map((b) => 'User-agent: ' + b).join('\n')}\n${rule}\nUser-agent: *\n${rule}\nSitemap: ${S.site}/sitemap-index.xml\nSitemap: ${S.site}/sitemap.xml\nSitemap: ${S.site}/sitemap-live.xml\n`);
+{
+  const cd = (h) => `<![CDATA[${h.replaceAll(']]>', ']]&gt;')}]]>`;
+  const gItems = C.guides.map((g) => ({ d: g.updated || g.date, p: g.date, t: g.title, u: `/guide/${g.id}`, c: g.cat, a: g.answer, h: `<p>${esc(g.answer)}</p>${g.steps ? `<ol>${g.steps.map(([n, t]) => `<li><b>${esc(n)}</b> ${esc(t)}</li>`).join('')}</ol>` : ''}${g.sections.map(([h, p, l]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>${l ? `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`).join('')}` }));
+  const fItems = forms.map((f) => ({ d: MORE_DATE, p: MORE_DATE, t: f.title, u: `/forms/${f.id}`, c: '양식 자료실', a: f.answer, h: `<p>${esc(f.answer)}</p><pre>${esc(f.body)}</pre>${f.tips.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}` }));
+  const items = [...fItems, ...gItems].sort((x, y) => y.d.localeCompare(x.d));
+  write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>아웃테이블 — 모임·행사 운영 가이드와 양식</title><link>${S.site}/guide</link><description>모임과 행사를 이끄는 사람을 위한 운영 가이드와 양식</description><language>ko</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate><atom:link href="${S.site}/rss.xml" rel="self" type="application/rss+xml"/>\n${items.map((i) => `<item><title>${esc(i.t)}</title><link>${S.site}${i.u}</link><guid isPermaLink="true">${S.site}${i.u}</guid><pubDate>${new Date(i.p + 'T09:00:00+09:00').toUTCString()}</pubDate><category>${esc(i.c)}</category><description>${esc(i.a)}</description><content:encoded>${cd(i.h)}</content:encoded></item>`).join('\n')}\n</channel></rss>\n`);
+}
 write(`${S.indexNowKey}.txt`, S.indexNowKey);
 write('manifest.webmanifest', JSON.stringify({ name: '아웃테이블 OUTABLE', short_name: '아웃테이블', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#1E9D97', lang: 'ko', icons: [{ src: '/assets/img/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 write('llms.txt', `# 아웃테이블 (OUTABLE)
@@ -660,11 +704,12 @@ write('llms.txt', `# 아웃테이블 (OUTABLE)
 - 요금: 가입·모임 등록·커뮤니티 무료. 티켓·굿즈 판매 수수료는 베타 기간 0원이며 요금이 생기면 30일 전에 알립니다. 견적은 고른 견적에 한해 견적서에 적힌 수수료만 받습니다. 협찬 매칭은 무료입니다.
 - 지원하지 않는 것: 카드 결제(준비 중), 좌석 번호 지정, 주류 판매와 주류 협찬 중개
 - 기능: 모임 등록과 소개 페이지, 커뮤니티 게시판, 콜라보(함께할 모임 찾기), 점수·등급·배지·랭킹, 제휴 혜택관, 시즌 행사, 모임 도구(놀이터)
-- 가입: 이메일, 구글, 카카오
+- 가입: 이메일
+- 공식 주소: ${S.site}
 - 문의: ${S.email}
 
 ## 주요 페이지
-${out.filter((p) => !/^\/(guide|play|organize|for)\//.test(p.path)).map((p) => `- [${p.title.split(' | ')[0]}](${S.site}${p.path}): ${p.desc}`).join('\n')}
+${out.filter((p) => !/^\/(guide|play|organize|for|forms)\//.test(p.path) && p.path !== '/all').map((p) => `- [${p.title.split(' | ')[0]}](${S.site}${p.path}): ${p.desc}`).join('\n')}
 
 ## 행사 종류별 안내
 ${Object.entries(E.kindPages).map(([k, p]) => `- [${EV.kinds[k][0]}](${S.site}/organize/${p.slug}): ${p.answer}`).join('\n')}
@@ -673,10 +718,13 @@ ${Object.entries(E.kindPages).map(([k, p]) => `- [${EV.kinds[k][0]}](${S.site}/o
 ${E.forPages.map((p) => `- [${p.h1}](${S.site}/for/${p.slug}): ${p.answer}`).join('\n')}
 
 ## 행사 운영 가이드
-${C.guides.filter((g) => g.cat === '행사 운영').map((g) => `- [${g.title}](${S.site}/guide/${g.id}): ${g.answer}`).join('\n')}
+${C.guides.filter((g) => g.cat === '행사 운영').map((g) => `- [${g.title}](${S.site}/guide/${g.id}.md): ${g.answer}`).join('\n')}
 
 ## 모임 운영 가이드
-${C.guides.filter((g) => g.cat !== '행사 운영').map((g) => `- [${g.title}](${S.site}/guide/${g.id}): ${g.answer}`).join('\n')}
+${C.guides.filter((g) => g.cat !== '행사 운영').map((g) => `- [${g.title}](${S.site}/guide/${g.id}.md): ${g.answer}`).join('\n')}
+
+## 양식 자료실(복사해서 쓰는 문서)
+${forms.map((f) => `- [${f.name} 양식](${S.site}/forms/${f.id}.md): ${f.answer}`).join('\n')}
 
 ## 놀이터(모임 도구)
 ${out.filter((p) => p.path.startsWith('/play/')).map((p) => `- [${p.title.split(' | ')[0]}](${S.site}${p.path}): ${p.desc}`).join('\n')}
@@ -685,7 +733,7 @@ ${out.filter((p) => p.path.startsWith('/play/')).map((p) => `- [${p.title.split(
 - [전체 본문](${S.site}/llms-full.txt)
 - [사이트맵](${S.site}/sitemap-index.xml)
 `);
-write('llms-full.txt', `# 아웃테이블 (OUTABLE) 전체 안내\n\n${S.desc}\n\n## 자주 묻는 것\n${C0.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 점수 규칙\n${Object.values(RULES.actions).filter((a) => a.points).map((a) => `- ${a.label}: ${a.points}점 (하루 ${a.daily}회)`).join('\n')}\n\n## 개인 등급\n${RULES.levels.map((l) => `- Lv.${l.lv} ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 테이블 등급\n${RULES.clubTiers.map((l) => `- ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 함께하는 브랜드\n${brands.map((b) => `- ${b.name}(${b.kind}): ${b.line}. ${b.desc}${b.url ? ' ' + b.url : ''}`).join('\n')}\n\n## 시즌 행사\n${seasons.map((s) => `- ${s.month} ${s.name}: ${s.desc}`).join('\n')}\n\n## 모임 운영 가이드\n${C.guides.map((g) => `### ${g.title}\n${S.site}/guide/${g.id}\n\n${g.answer}\n\n${g.sections.map(([h, p]) => `**${h}** ${p}`).join('\n\n')}\n\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n\n\n## 행사 운영 자주 묻는 것\n${E.evFaq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 행사 종류별 안내\n${Object.entries(E.kindPages).map(([k, p]) => `### ${EV.kinds[k][0]} (${S.site}/organize/${p.slug})\n${p.answer}\n쓰는 순서: ${p.how.map(([n, t], x) => `${x + 1}) ${n} — ${t}`).join(' ')}\n${p.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 운영 가이드 전문\n${C.guides.map((g) => `### ${g.title} (${S.site}/guide/${g.id})\n분류: ${g.cat} · 고친 날: ${g.updated || g.date}\n요약: ${g.answer}${g.points ? '\n핵심: ' + g.points.join(' / ') : ''}${g.steps ? '\n순서: ' + g.steps.map(([n, t], x) => `${x + 1}) ${n} — ${t}`).join(' ') : ''}\n${g.sections.map(([h, p]) => `#### ${h}\n${p}`).join('\n')}\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n`);
+write('llms-full.txt', `# 아웃테이블 (OUTABLE) 전체 안내\n\n${S.desc}\n\n## 자주 묻는 것\n${C0.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 점수 규칙\n${Object.values(RULES.actions).filter((a) => a.points).map((a) => `- ${a.label}: ${a.points}점 (하루 ${a.daily}회)`).join('\n')}\n\n## 개인 등급\n${RULES.levels.map((l) => `- Lv.${l.lv} ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 테이블 등급\n${RULES.clubTiers.map((l) => `- ${l.name}: ${l.min}점부터`).join('\n')}\n\n## 함께하는 브랜드\n${brands.map((b) => `- ${b.name}(${b.kind}): ${b.line}. ${b.desc}${b.url ? ' ' + b.url : ''}`).join('\n')}\n\n## 시즌 행사\n${seasons.map((s) => `- ${s.month} ${s.name}: ${s.desc}`).join('\n')}\n\n## 모임 운영 가이드\n${C.guides.map((g) => `### ${g.title}\n${S.site}/guide/${g.id}\n\n${g.answer}\n\n${g.sections.map(([h, p]) => `**${h}** ${p}`).join('\n\n')}\n\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n\n\n## 행사 운영 자주 묻는 것\n${E.evFaq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n\n## 행사 종류별 안내\n${Object.entries(E.kindPages).map(([k, p]) => `### ${EV.kinds[k][0]} (${S.site}/organize/${p.slug})\n${p.answer}\n쓰는 순서: ${p.how.map(([n, t], x) => `${x + 1}) ${n} — ${t}`).join(' ')}\n${p.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 운영 가이드 전문\n${C.guides.map((g) => `### ${g.title} (${S.site}/guide/${g.id})\n분류: ${g.cat} · 고친 날: ${g.updated || g.date}\n요약: ${g.answer}${g.points ? '\n핵심: ' + g.points.join(' / ') : ''}${g.steps ? '\n순서: ' + g.steps.map(([n, t], x) => `${x + 1}) ${n} — ${t}`).join(' ') : ''}\n${g.sections.map(([h, p]) => `#### ${h}\n${p}`).join('\n')}\n${g.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n')}`).join('\n\n')}\n\n## 양식 자료실\n${forms.map((f) => `### ${f.name} 양식 (${S.site}/forms/${f.id})\n${f.answer}\n\n${f.body}`).join('\n\n')}\n\n## 모임 사전\n${C.words.map(([w, d]) => `- ${w}: ${d}`).join('\n')}\n`);
 write('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -733,12 +781,28 @@ write('_headers', `/*
 /tools/*
   X-Robots-Tag: noindex
 
+/guide/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <${S.site}/guide/:splat>; rel="canonical"
+
+/forms/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <${S.site}/forms/:splat>; rel="canonical"
+
+/forms/*.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
 `);
-const host = new URL(S.site).host;
-write('_redirects', `/home / 301\n/table/* /t/:splat 301\n/post/* /p/:splat 301\n/guides /guide 301\n/board /community 301\n/rank /ranking 301\n/signup /join 301\n${host.endsWith('.pages.dev') ? '' : `https://outable.pages.dev/* ${S.site}/:splat 301!\n`}`);
+write('_redirects', `/home / 301\n/table/* /t/:splat 301\n/post/* /p/:splat 301\n/guides /guide 301\n/board /community 301\n/rank /ranking 301\n/signup /join 301\n/form /forms 301\n/templates /forms 301\n/sitemap /all 301\n`);
+write(LM_FILE, JSON.stringify(LM2, null, 0).replaceAll('},', '},\n') + '\n');
+write('data/og.json', JSON.stringify(ogList));
 console.log(`생성 완료 — ${count}개 파일, 사이트맵 ${sitemap.length}개 주소 (${S.site})`);

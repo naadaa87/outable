@@ -51,6 +51,8 @@
     const c = e.target.closest('[data-cta]'); if (c) event('cta', c.dataset.cta);
     const b = e.target.closest('[data-brand]'); if (b) event('brand_click', b.dataset.brand);
     const s = e.target.closest('[data-share]'); if (s) { e.preventDefault(); share(); }
+    const cf = e.target.closest('[data-copy-from]'); if (cf) { const el = $(cf.dataset.copyFrom); navigator.clipboard.writeText(el.textContent).then(() => { toast('양식을 복사했습니다. 문서에 붙여 넣으세요.'); event('form_copy', location.pathname); }).catch(() => { const r = document.createRange(); r.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(r); toast('양식을 골라 두었습니다. 복사 키를 눌러 주세요.'); }); }
+    if (e.target.closest('[data-print]')) window.print();
     const r = e.target.closest('[data-report]'); if (r) { e.preventDefault(); report(r.dataset.report); }
     const a = e.target.closest('[data-attend]'); if (a) { e.preventDefault(); attend(a); }
     const ap = e.target.closest('[data-apply]'); if (ap) { e.preventDefault(); applyModal(ap.dataset.apply, ap.dataset.ref, ap.dataset.title); }
